@@ -1,0 +1,46 @@
+*.swp
+package-lock.json
+__pycache__
+.pytest_cache
+.venv
+*.egg-info
+
+# Environment variable files
+.env
+.env.*
+
+# Coverage artifacts
+.coverage
+htmlcov/
+
+*.pyc
+.cache
+.idea/
+*.iml
+
+# RDF output files (candidates may generate these during development)
+*.ttl
+*.rdf
+*.nt
+*.n3
+*.jsonld
+*.trig
+*.nq
+!bonus/rdf/schema.ttl
+
+# ApprovalTests received files (generated during test runs)
+*.received.*
+
+# Candidate AI conversation logs
+ai-conversation.*
+ai-dialogue.*
+conversation-history.*
+
+# Reviewer-only material (never publish)
+_reviewer/
+
+# Candidate-regenerated data
+data_corrected/
+
+# ApprovalTests scratch dir (contains local paths)
+.approval_tests_temp/

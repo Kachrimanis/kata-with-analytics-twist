@@ -1,0 +1,201 @@
+item_id,name,category,supplier,purchase_date,units_purchased,unit_cost,base_price,daily_demand,initial_sell_in,initial_quality
+GR-0001,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-09-01,15,14.0,40.0,1.2,18,36
+GR-0002,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-29,14,12.0,45.0,1.2,5,47
+GR-0003,Traveller's Cloak,Normal,Ironforge Outfitters,2026-09-01,20,10.0,30.0,1.0,21,26
+GR-0004,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-31,19,8.0,25.0,1.6,10,25
+GR-0005,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-30,16,22.0,60.0,1.4,7,24
+GR-0006,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-09-01,10,22.0,60.0,1.4,7,26
+GR-0007,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-31,8,8.0,25.0,1.6,5,13
+GR-0008,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-29,28,12.0,45.0,1.2,10,36
+GR-0009,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-29,20,14.0,40.0,1.2,15,24
+GR-0010,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-30,23,14.0,40.0,1.2,16,39
+GR-0011,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-30,30,9.0,35.0,1.5,6,45
+GR-0012,Aged Brie,Aged Brie,Dairy of the Vale,2026-08-29,15,6.0,18.0,1.8,3,20
+GR-0013,Aged Brie,Aged Brie,Dairy of the Vale,2026-08-31,19,6.0,18.0,1.8,15,19
+GR-0014,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-09-01,26,22.0,60.0,1.4,7,25
+GR-0015,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-31,29,9.0,35.0,1.5,10,36
+GR-0016,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-30,26,22.0,60.0,1.4,12,24
+GR-0017,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-29,10,10.0,30.0,1.0,15,31
+GR-0018,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-09-01,10,9.0,35.0,1.5,8,36
+GR-0019,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-30,25,22.0,60.0,1.4,21,25
+GR-0020,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-31,11,9.0,35.0,1.5,11,31
+GR-0021,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-31,17,12.0,45.0,1.2,10,47
+GR-0022,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-31,29,14.0,40.0,1.2,15,40
+GR-0023,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-29,21,12.0,45.0,1.2,11,46
+GR-0024,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-31,18,12.0,45.0,1.2,7,50
+GR-0025,"Sulfuras, Hand of Ragnaros",Legendary,Molten Core Relics,2026-08-29,1,300.0,500.0,0.03,0,80
+GR-0026,Aged Brie,Aged Brie,Dairy of the Vale,2026-09-01,8,6.0,18.0,1.8,9,13
+GR-0027,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-31,27,10.0,30.0,1.0,19,34
+GR-0028,Aged Brie,Aged Brie,Dairy of the Vale,2026-08-30,24,6.0,18.0,1.8,14,19
+GR-0029,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-09-01,14,8.0,25.0,1.6,9,10
+GR-0030,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-30,15,10.0,30.0,1.0,17,39
+GR-0031,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-29,16,14.0,40.0,1.2,18,26
+GR-0032,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-09-01,14,22.0,60.0,1.4,11,17
+GR-0033,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-30,13,10.0,30.0,1.0,22,27
+GR-0034,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-09-01,16,8.0,25.0,1.6,10,33
+GR-0035,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-30,21,12.0,45.0,1.2,10,35
+GR-0036,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-30,13,12.0,45.0,1.2,12,48
+GR-0037,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-30,25,10.0,30.0,1.0,13,31
+GR-0038,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-29,20,22.0,60.0,1.4,21,14
+GR-0039,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-31,26,22.0,60.0,1.4,8,15
+GR-0040,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-30,16,14.0,40.0,1.2,11,22
+GR-0041,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-09-01,27,9.0,35.0,1.5,6,39
+GR-0042,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-31,10,9.0,35.0,1.5,8,37
+GR-0043,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-31,28,9.0,35.0,1.5,10,38
+GR-0044,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-30,19,14.0,40.0,1.2,9,37
+GR-0045,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-29,9,8.0,25.0,1.6,7,35
+GR-0046,Aged Brie,Aged Brie,Dairy of the Vale,2026-08-30,25,6.0,18.0,1.8,2,14
+GR-0047,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-30,8,10.0,30.0,1.0,17,30
+GR-0048,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-29,18,14.0,40.0,1.2,12,26
+GR-0049,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-29,29,14.0,40.0,1.2,18,20
+GR-0050,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-29,10,9.0,35.0,1.5,9,38
+GR-0051,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-09-01,11,9.0,35.0,1.5,10,28
+GR-0052,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-31,20,10.0,30.0,1.0,12,31
+GR-0053,Aged Brie,Aged Brie,Dairy of the Vale,2026-09-01,14,6.0,18.0,1.8,9,0
+GR-0054,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-29,30,8.0,25.0,1.6,5,35
+GR-0055,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-31,20,12.0,45.0,1.2,8,31
+GR-0056,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-30,12,22.0,60.0,1.4,17,25
+GR-0057,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-09-01,22,8.0,25.0,1.6,14,33
+GR-0058,"Sulfuras, Hand of Ragnaros",Legendary,Molten Core Relics,2026-08-31,1,300.0,500.0,0.03,0,80
+GR-0059,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-09-01,21,9.0,35.0,1.5,7,40
+GR-0060,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-30,16,8.0,25.0,1.6,13,33
+GR-0061,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-29,23,8.0,25.0,1.6,8,16
+GR-0062,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-30,27,22.0,60.0,1.4,12,27
+GR-0063,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-29,30,8.0,25.0,1.6,8,17
+GR-0064,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-29,26,8.0,25.0,1.6,10,27
+GR-0065,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-09-01,24,12.0,45.0,1.2,9,44
+GR-0066,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-31,30,22.0,60.0,1.4,21,10
+GR-0067,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-30,12,12.0,45.0,1.2,5,42
+GR-0068,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-29,18,10.0,30.0,1.0,15,36
+GR-0069,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-09-01,24,14.0,40.0,1.2,18,21
+GR-0070,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-09-01,17,8.0,25.0,1.6,10,32
+GR-0071,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-31,22,12.0,45.0,1.2,10,35
+GR-0072,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-29,25,8.0,25.0,1.6,14,21
+GR-0073,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-30,13,22.0,60.0,1.4,20,11
+GR-0074,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-09-01,30,22.0,60.0,1.4,12,12
+GR-0075,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-30,15,10.0,30.0,1.0,23,31
+GR-0076,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-09-01,15,9.0,35.0,1.5,9,36
+GR-0077,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-31,26,9.0,35.0,1.5,3,35
+GR-0078,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-29,19,9.0,35.0,1.5,12,44
+GR-0079,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-31,27,12.0,45.0,1.2,5,36
+GR-0080,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-29,22,14.0,40.0,1.2,18,21
+GR-0081,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-09-01,13,22.0,60.0,1.4,14,23
+GR-0082,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-29,18,9.0,35.0,1.5,11,33
+GR-0083,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-31,10,10.0,30.0,1.0,11,25
+GR-0084,"Sulfuras, Hand of Ragnaros",Legendary,Molten Core Relics,2026-08-29,1,300.0,500.0,0.03,0,80
+GR-0085,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-30,15,14.0,40.0,1.2,14,23
+GR-0086,"Sulfuras, Hand of Ragnaros",Legendary,Molten Core Relics,2026-08-29,1,300.0,500.0,0.03,0,80
+GR-0087,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-31,13,10.0,30.0,1.0,13,26
+GR-0088,Aged Brie,Aged Brie,Dairy of the Vale,2026-08-29,21,6.0,18.0,1.8,9,7
+GR-0089,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-09-01,24,14.0,40.0,1.2,14,21
+GR-0090,Aged Brie,Aged Brie,Dairy of the Vale,2026-08-31,27,6.0,18.0,1.8,6,17
+GR-0091,Aged Brie,Aged Brie,Dairy of the Vale,2026-08-29,28,6.0,18.0,1.8,9,9
+GR-0092,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-31,23,12.0,45.0,1.2,6,43
+GR-0093,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-30,27,8.0,25.0,1.6,7,13
+GR-0094,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-30,29,9.0,35.0,1.5,9,29
+GR-0095,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-09-01,10,9.0,35.0,1.5,4,29
+GR-0096,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-29,10,14.0,40.0,1.2,9,36
+GR-0097,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-31,19,14.0,40.0,1.2,13,35
+GR-0098,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-30,17,10.0,30.0,1.0,18,29
+GR-0099,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-31,17,22.0,60.0,1.4,12,29
+GR-0100,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-31,27,12.0,45.0,1.2,6,48
+GR-0101,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-29,17,12.0,45.0,1.2,13,43
+GR-0102,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-09-01,24,22.0,60.0,1.4,10,28
+GR-0103,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-29,25,22.0,60.0,1.4,9,28
+GR-0104,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-29,29,22.0,60.0,1.4,17,19
+GR-0105,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-09-01,17,22.0,60.0,1.4,9,12
+GR-0106,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-30,26,14.0,40.0,1.2,18,33
+GR-0107,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-30,19,8.0,25.0,1.6,13,31
+GR-0108,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-29,19,22.0,60.0,1.4,16,25
+GR-0109,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-09-01,19,22.0,60.0,1.4,25,23
+GR-0110,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-09-01,9,8.0,25.0,1.6,11,23
+GR-0111,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-09-01,23,22.0,60.0,1.4,10,21
+GR-0112,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-30,15,14.0,40.0,1.2,8,35
+GR-0113,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-31,24,10.0,30.0,1.0,23,44
+GR-0114,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-30,23,9.0,35.0,1.5,11,35
+GR-0115,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-09-01,20,12.0,45.0,1.2,6,36
+GR-0116,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-29,18,8.0,25.0,1.6,4,15
+GR-0117,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-30,8,14.0,40.0,1.2,8,35
+GR-0118,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-29,25,9.0,35.0,1.5,11,45
+GR-0119,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-30,13,22.0,60.0,1.4,6,26
+GR-0120,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-31,20,14.0,40.0,1.2,17,35
+GR-0121,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-09-01,30,9.0,35.0,1.5,6,42
+GR-0122,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-09-01,19,22.0,60.0,1.4,5,10
+GR-0123,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-09-01,8,22.0,60.0,1.4,5,29
+GR-0124,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-29,22,22.0,60.0,1.4,17,17
+GR-0125,Traveller's Cloak,Normal,Ironforge Outfitters,2026-09-01,12,10.0,30.0,1.0,23,32
+GR-0126,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-31,23,12.0,45.0,1.2,6,32
+GR-0127,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-09-01,12,8.0,25.0,1.6,7,22
+GR-0128,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-29,9,8.0,25.0,1.6,6,25
+GR-0129,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-09-01,15,22.0,60.0,1.4,10,21
+GR-0130,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-30,8,12.0,45.0,1.2,10,34
+GR-0131,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-29,9,22.0,60.0,1.4,10,27
+GR-0132,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-29,22,9.0,35.0,1.5,3,45
+GR-0133,Aged Brie,Aged Brie,Dairy of the Vale,2026-08-30,29,6.0,18.0,1.8,7,14
+GR-0134,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-30,18,9.0,35.0,1.5,5,40
+GR-0135,Aged Brie,Aged Brie,Dairy of the Vale,2026-08-30,22,6.0,18.0,1.8,5,14
+GR-0136,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-09-01,28,9.0,35.0,1.5,7,37
+GR-0137,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-30,16,8.0,25.0,1.6,4,35
+GR-0138,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-30,28,9.0,35.0,1.5,11,32
+GR-0139,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-31,21,9.0,35.0,1.5,6,28
+GR-0140,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-31,23,9.0,35.0,1.5,3,33
+GR-0141,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-29,30,12.0,45.0,1.2,9,35
+GR-0142,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-31,10,9.0,35.0,1.5,12,31
+GR-0143,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-31,25,10.0,30.0,1.0,18,41
+GR-0144,Aged Brie,Aged Brie,Dairy of the Vale,2026-09-01,16,6.0,18.0,1.8,12,16
+GR-0145,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-31,24,8.0,25.0,1.6,9,20
+GR-0146,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-29,8,12.0,45.0,1.2,12,33
+GR-0147,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-29,19,14.0,40.0,1.2,14,24
+GR-0148,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-31,17,8.0,25.0,1.6,12,34
+GR-0149,Aged Brie,Aged Brie,Dairy of the Vale,2026-09-01,11,6.0,18.0,1.8,15,14
+GR-0150,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-30,24,9.0,35.0,1.5,10,38
+GR-0151,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-29,11,9.0,35.0,1.5,9,41
+GR-0152,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-31,18,22.0,60.0,1.4,13,10
+GR-0153,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-29,28,9.0,35.0,1.5,8,42
+GR-0154,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-09-01,10,12.0,45.0,1.2,7,50
+GR-0155,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-09-01,12,12.0,45.0,1.2,6,48
+GR-0156,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-29,24,9.0,35.0,1.5,9,45
+GR-0157,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-30,26,14.0,40.0,1.2,18,23
+GR-0158,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-31,24,9.0,35.0,1.5,11,39
+GR-0159,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-29,11,8.0,25.0,1.6,13,35
+GR-0160,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-30,19,9.0,35.0,1.5,10,29
+GR-0161,"Sulfuras, Hand of Ragnaros",Legendary,Molten Core Relics,2026-08-31,1,300.0,500.0,0.03,0,80
+GR-0162,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-30,28,9.0,35.0,1.5,10,45
+GR-0163,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-30,13,14.0,40.0,1.2,19,39
+GR-0164,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-09-01,16,14.0,40.0,1.2,13,28
+GR-0165,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-30,20,14.0,40.0,1.2,12,26
+GR-0166,Aged Brie,Aged Brie,Dairy of the Vale,2026-08-30,8,6.0,18.0,1.8,8,1
+GR-0167,Aged Brie,Aged Brie,Dairy of the Vale,2026-08-31,26,6.0,18.0,1.8,5,8
+GR-0168,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-30,25,12.0,45.0,1.2,14,32
+GR-0169,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-31,23,8.0,25.0,1.6,6,34
+GR-0170,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-09-01,11,12.0,45.0,1.2,14,50
+GR-0171,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-29,18,9.0,35.0,1.5,11,41
+GR-0172,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-29,15,8.0,25.0,1.6,11,25
+GR-0173,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-09-01,13,8.0,25.0,1.6,13,19
+GR-0174,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-09-01,30,22.0,60.0,1.4,18,13
+GR-0175,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-30,30,10.0,30.0,1.0,24,26
+GR-0176,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-31,28,12.0,45.0,1.2,15,32
+GR-0177,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-29,30,9.0,35.0,1.5,10,34
+GR-0178,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-31,14,14.0,40.0,1.2,16,24
+GR-0179,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-29,29,9.0,35.0,1.5,3,31
+GR-0180,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-29,11,10.0,30.0,1.0,14,31
+GR-0181,Traveller's Cloak,Normal,Ironforge Outfitters,2026-09-01,19,10.0,30.0,1.0,23,26
+GR-0182,Conjured Healing Draught,Conjured,Arcane Conjurers Guild,2026-08-30,9,12.0,45.0,1.2,9,31
+GR-0183,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-09-01,20,22.0,60.0,1.4,6,24
+GR-0184,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-08-29,25,8.0,25.0,1.6,8,27
+GR-0185,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-29,18,10.0,30.0,1.0,10,42
+GR-0186,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-29,28,9.0,35.0,1.5,12,45
+GR-0187,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-31,28,22.0,60.0,1.4,10,26
+GR-0188,Traveller's Cloak,Normal,Ironforge Outfitters,2026-09-01,8,10.0,30.0,1.0,11,42
+GR-0189,Aged Brie,Aged Brie,Dairy of the Vale,2026-09-01,8,6.0,18.0,1.8,14,11
+GR-0190,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-09-01,19,9.0,35.0,1.5,5,43
+GR-0191,Elixir of the Mongoose,Normal,Ironforge Outfitters,2026-09-01,23,8.0,25.0,1.6,4,27
+GR-0192,Aged Brie,Aged Brie,Dairy of the Vale,2026-08-29,22,6.0,18.0,1.8,8,16
+GR-0193,+5 Dexterity Vest,Normal,Ironforge Outfitters,2026-08-31,26,14.0,40.0,1.2,10,31
+GR-0194,Conjured Mana Cake,Conjured,Arcane Conjurers Guild,2026-08-29,22,9.0,35.0,1.5,10,38
+GR-0195,Aged Brie,Aged Brie,Dairy of the Vale,2026-09-01,16,6.0,18.0,1.8,13,12
+GR-0196,Aged Brie,Aged Brie,Dairy of the Vale,2026-09-01,23,6.0,18.0,1.8,8,11
+GR-0197,Backstage passes to a TAFKAL80ETC concert,Backstage Pass,TAFKAL80ETC Promotions,2026-08-30,13,22.0,60.0,1.4,6,12
+GR-0198,Traveller's Cloak,Normal,Ironforge Outfitters,2026-09-01,26,10.0,30.0,1.0,14,30
+GR-0199,Traveller's Cloak,Normal,Ironforge Outfitters,2026-08-29,25,10.0,30.0,1.0,11,34
+GR-0200,Traveller's Cloak,Normal,Ironforge Outfitters,2026-09-01,28,10.0,30.0,1.0,15,38
