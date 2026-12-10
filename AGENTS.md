@@ -5,7 +5,7 @@ These rules apply to every agent (Claude, Copilot, or any other AI) working in t
 ## Workflow
 
 - **Plan first.** For every step, write the plan in `docs/plans/NN-name.md` and stop. No code before the plan is approved.
-- **Small commits, one decision per commit.** All tests must pass before every commit.
+- **Small commits, one decision per commit.** All tests must pass before every commit. Changes to plans and docs go in their own commit, not mixed with code or tests.
 - **Run tests with `gmake test`** (GNU make from Homebrew; the macOS default `make` does not activate the venv).
 - **Commit messages:** short title and one or two lines about why. No Co-Authored-By or any AI mention.
 
