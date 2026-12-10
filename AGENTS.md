@@ -1,0 +1,22 @@
+# Agent Rules
+
+These rules apply to every agent (Claude, Copilot, or any other AI) working in this repo.
+
+## Workflow
+
+- **Plan first.** For every step, write the plan in `docs/plans/NN-name.md` and stop. No code before the plan is approved.
+- **Small commits, one decision per commit.** All tests must pass before every commit.
+- **Run tests with `gmake test`** (GNU make from Homebrew; the macOS default `make` does not activate the venv).
+- **Commit messages:** short title and one or two lines about why. No Co-Authored-By or any AI mention.
+
+## Hard Rules
+
+- **Never touch the `Item` class.** Kata rule, non-negotiable.
+- **Every number in docs, the memo, or the dashboard must come from code that ran**, never from a guess or manual calculation.
+- **Do not add dependencies without asking.**
+- **No em dashes (--) in any file.** Use a colon, a plain hyphen, or rewrite the sentence.
+
+## Communication Style
+
+- Keep explanations short and simple. The user will be asked about any line in the interview, so explain each change in a few sentences.
+- When a new session starts, first read `AGENTS.md`, `docs/approach.md`, and the latest plan in `docs/plans/`.
