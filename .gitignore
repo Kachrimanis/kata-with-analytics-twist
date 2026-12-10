@@ -41,6 +41,8 @@ _reviewer/
 
 # Candidate-regenerated data
 data_corrected/
+data_legacy_clean/
+data_cleaned/
 
 # ApprovalTests scratch dir (contains local paths)
 .approval_tests_temp/

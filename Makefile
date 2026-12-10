@@ -24,3 +24,9 @@ lint: $(VENV) ## Linting - only report issues, don't fix
 
 data: $(VENV) ## rebuild the dataset with your engine into data_corrected/
 	python tools/generate_dataset.py --out data_corrected
+
+data-legacy: $(VENV) ## regenerate data_legacy_clean/ using the original engine at f8ffbca
+	@git worktree remove --force /tmp/gr-legacy 2>/dev/null || true
+	git worktree add /tmp/gr-legacy f8ffbca
+	python /tmp/gr-legacy/tools/generate_dataset.py --out $(CURDIR)/data_legacy_clean
+	git worktree remove /tmp/gr-legacy
