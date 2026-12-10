@@ -27,7 +27,7 @@ def test_normal_double_decay_after_sell_by():
 
 
 def test_normal_double_decay_on_sell_in_zero():
-    # sell_in=0: engine decrements to -1 first, then checks < 0, so double decay
+    # on the sell by day the item already loses double
     item = run("+5 Dexterity Vest", sell_in=0, quality=10)
     assert item.quality == 8
 
@@ -54,6 +54,10 @@ def test_normal_quality_zero_after_sell_by_stays_zero():
 def test_aged_brie_increases_before_sell_by():
     item = run("Aged Brie", sell_in=5, quality=10)
     assert item.quality == 11
+
+def test_aged_brie_increases_by_2_on_sell_by_day():
+    item = run("Aged Brie", sell_in=0, quality=10)
+    assert item.quality == 12
 
 
 def test_aged_brie_increases_faster_after_sell_by():
@@ -107,6 +111,9 @@ def test_backstage_5_days_or_fewer_increases_by_3():
     item = run(BACKSTAGE, sell_in=5, quality=20)
     assert item.quality == 23
 
+def test_backstage_last_day_before_concert_increases_by_3():
+    item = run(BACKSTAGE, sell_in=1, quality=20)
+    assert item.quality == 23
 
 def test_backstage_quality_capped_at_50_in_plus_2_range():
     item = run(BACKSTAGE, sell_in=10, quality=49)
