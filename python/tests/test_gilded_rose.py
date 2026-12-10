@@ -141,6 +141,40 @@ def test_backstage_quality_zero_after_concert_already_zero():
 
 
 # ---------------------------------------------------------------------------
+# Conjured items
+# ---------------------------------------------------------------------------
+
+def test_conjured_loses_2_before_sell_by():
+    item = run("Conjured Mana Cake", sell_in=5, quality=10)
+    assert item.quality == 8
+
+
+def test_conjured_loses_4_after_sell_by():
+    item = run("Conjured Mana Cake", sell_in=-1, quality=10)
+    assert item.quality == 6
+
+
+def test_conjured_quality_never_negative_quality_1_before_sell_by():
+    item = run("Conjured Mana Cake", sell_in=5, quality=1)
+    assert item.quality == 0
+
+
+def test_conjured_quality_never_negative_quality_3_after_sell_by():
+    item = run("Conjured Mana Cake", sell_in=-1, quality=3)
+    assert item.quality == 0
+
+
+def test_conjured_quality_never_negative_quality_0():
+    item = run("Conjured Mana Cake", sell_in=5, quality=0)
+    assert item.quality == 0
+
+
+def test_conjured_quality_never_negative_quality_0_after_sell_by():
+    item = run("Conjured Mana Cake", sell_in=-1, quality=0)
+    assert item.quality == 0
+
+
+# ---------------------------------------------------------------------------
 # Sulfuras
 # ---------------------------------------------------------------------------
 
