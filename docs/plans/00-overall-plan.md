@@ -2,7 +2,7 @@
 
 ## Rough Schedule
 
-- **Wed Dec 10:** Setup and Step 1 (engine tests, refactor, Conjured rule).
+- **Thu Dec 10:** Setup and Step 1 (engine tests, refactor, Conjured rule).
 - **Fri Dec 12:** Step 2 (data profiling, three-way comparison, data_corrected/).
 - **Sat Dec 13:** Step 3 (KPIs) and Step 4 (dashboard).
 - **Sun Dec 14:** Step 5 (memo).
@@ -21,7 +21,7 @@
 - The approval test baseline is locked (received output renamed to approved).
 - Unit tests cover every rule: Normal, Aged Brie, Backstage Pass, Sulfuras, and Conjured, including boundary conditions (sell_in = 0, quality = 0, quality = 50).
 - The refactored engine produces identical output to the legacy engine for all existing item types (approval test still passes after refactor).
-- Conjured items degrade at 2x the normal rate (1 per day before sell-by, 2 per day after).
+- Conjured items degrade at 2x the normal rate (2 per day before sell-by, 4 per day after).
 - `gmake test` passes.
 
 **Size:** Small. The engine is ~40 lines. The interesting work is writing thorough tests before touching the code.
