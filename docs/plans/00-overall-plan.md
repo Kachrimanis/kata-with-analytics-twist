@@ -3,11 +3,11 @@
 ## Rough Schedule
 
 - **Thu Dec 10:** Setup and Step 1 (engine tests, refactor, Conjured rule).
-- **Fri Dec 12:** Step 2 (data profiling, three-way comparison, data_corrected/).
-- **Sat Dec 13:** Step 3 (KPIs) and Step 4 (dashboard).
-- **Sun Dec 14:** Step 5 (memo).
-- **Mon Dec 15:** Bonuses (order decided after Step 5).
-- **Tue Dec 16:** Final check, submission checklist, send.
+- **Fri Dec 11:** Step 2 (data profiling, three-way comparison, data_corrected/).
+- **Sat Dec 12:** Step 3 (KPIs) and Step 4 (dashboard).
+- **Sun Dec 13:** Step 5 (memo).
+- **Mon Dec 14:** Bonuses (order decided after Step 5).
+- **Tue Dec 15:** Final check, submission checklist, send.
 
 ---
 
