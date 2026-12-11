@@ -25,6 +25,9 @@ lint: $(VENV) ## Linting - only report issues, don't fix
 data: $(VENV) ## rebuild the dataset with your engine into data_corrected/
 	python tools/generate_dataset.py --out data_corrected
 
+data-cleaned: $(VENV) ## clean data/ and write to data_cleaned/
+	python tools/clean_data.py
+
 profile: $(VENV) ## profile data quality in data/ (or pass FOLDER=data_cleaned etc.)
 	python tools/profile_data.py $(FOLDER)
 
