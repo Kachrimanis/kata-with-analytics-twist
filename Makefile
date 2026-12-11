@@ -25,6 +25,10 @@ lint: $(VENV) ## Linting - only report issues, don't fix
 data: $(VENV) ## rebuild the dataset with your engine into data_corrected/
 	python tools/generate_dataset.py --out data_corrected
 
+compare: $(VENV) ## compare data_cleaned vs data_legacy_clean, then data_legacy_clean vs data_corrected
+	python tools/compare_data.py data_cleaned data_legacy_clean
+	python tools/compare_data.py data_legacy_clean data_corrected
+
 data-cleaned: $(VENV) ## clean data/ and write to data_cleaned/
 	python tools/clean_data.py
 
