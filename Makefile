@@ -38,6 +38,11 @@ profile: $(VENV) ## profile data quality in data/ (or pass FOLDER=data_cleaned e
 kpis: $(VENV) ## compute KPIs for data_corrected and data_legacy_clean
 	python tools/compute_kpis.py
 
+dashboard: $(VENV) ## start the Streamlit dashboard (builds data folders if missing)
+	@if [ ! -d data_corrected ]; then $(MAKE) data; fi
+	@if [ ! -d data_legacy_clean ]; then $(MAKE) data-legacy; fi
+	streamlit run app/main.py
+
 data-legacy: $(VENV) ## regenerate data_legacy_clean/ using the original engine at f8ffbca
 	@git worktree remove --force /tmp/gr-legacy 2>/dev/null || true
 	git worktree add /tmp/gr-legacy f8ffbca
