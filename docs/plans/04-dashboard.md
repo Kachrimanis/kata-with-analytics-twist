@@ -20,20 +20,23 @@ Streamlit. Add to `pyproject.toml` before any implementation work.
 app/
   main.py            - loads data once at startup, passes it to each tab's render()
   tabs/
-    decision.py      - render(data) for the first tab
+    decision.py      - render(data) for the first tab (verdict + delivery check)
     kpis.py          - render(data) for the KPI tab
     data_quality.py  - render(data) for the data tab
-    simulator.py     - render(data) for the simulator tab
+    simulator.py     - render_delivery_check(data) helper, called by decision.py
 .streamlit/
   config.toml        - theme colors (inn/ledger look, see UI section)
 ```
 
 Each tab module exposes one function: `render(data)`. `main.py` calls `analytics/kpis.py`
-and the comparison module once, assembles a `data` dict, then calls `render(data)` for
-the active tab. No tab ever calls `analytics/kpis.py` directly.
+once at startup, assembles a `data` dict, then drives tabs from a list of `(label, module)`
+pairs. No tab ever calls `analytics/kpis.py` directly.
 
 Adding a future tab: create `app/tabs/newtab.py` with `render(data)`, add one import and
-one line to `main.py`. Nothing else changes.
+one entry to the `_TABS` list in `main.py`. Nothing else changes.
+
+The AI agent (step 7) goes in the sidebar via `st.sidebar`, not a tab. The sidebar is
+visible from every tab, so Allison can ask a question from anywhere without switching views.
 
 ---
 
@@ -64,37 +67,48 @@ triggers the build automatically on first run.
 Allison should see the answer without clicking. The first tab is the default view and
 opens to the verdict, not a menu.
 
+Three tabs. The delivery check (quality input and bucket result) moves to the bottom
+of the first tab - Allison reads the answer, then checks the lot that just arrived
+without switching tabs.
+
 Tab names are her questions, not technical labels:
 
 | File | Tab label |
 |---|---|
 | tabs/decision.py | Should we renew? |
-| tabs/kpis.py | What did each category earn? |
-| tabs/data_quality.py | Can we trust these numbers? |
-| tabs/simulator.py | Is this lot worth buying? |
+| tabs/kpis.py | How do the categories compare? |
+| tabs/data_quality.py | Can we trust the numbers? |
 
 ---
 
 ## Tab: "Should we renew?"
 
-The verdict sits at the top of the page, before any chart or table. It states in plain
-language whether Conjured made or lost money, the profit/gold figure, and what changes
-the outcome (the quality condition).
+Three sections.
 
-Below the verdict: the four key numbers for Conjured, computed from `analytics/kpis.py`:
-- KPI 1 profit per gold: corrected vs legacy
-- KPI 2 obsolescence per gold: corrected vs legacy
-- Quality crossover: the minimum initial_quality at which Conjured makes money
-- Break-even unit cost vs actual average cost
+**Section 1 - Verdict box.** A bordered container at the top, before any numbers.
+States in plain language: did Conjured make or lose money (from kpi1_corrected),
+the profit/gold figure, and the quality condition that changes the outcome.
 
-No chart on this tab. Numbers and verdict only, plus MEMO.md if it exists.
+**Section 2 - Four key numbers.** Each is an `st.metric` with the legacy value shown
+as a delta, so Allison sees at a glance what the engine bug was hiding:
+- KPI 1 profit per gold (corrected), delta = corrected minus legacy
+- KPI 2 obsolescence per gold (corrected), delta = corrected minus legacy
+- Break-even unit cost vs actual unit cost (from conjured_breakeven)
+- Crossover quality: the minimum initial_quality at which Conjured makes money
 
-If `MEMO.md` exists at the repo root, render it in a column next to the numbers.
+**Section 3 - Delivery check.** The crossover rule phrased as a negotiation floor
+("Lots above quality X made money in September"), then a number input for the
+arriving lot's initial_quality. The app looks up the matching kpi5 bucket and shows
+a plain-language verdict: accept or decline, with the bucket's profit/gold and lot count.
+
+No chart on this tab. Numbers, verdict, and delivery check only, plus MEMO.md if it exists.
+
+If `MEMO.md` exists at the repo root, render it in a column next to the key numbers.
 If it does not exist (before step 5), show the numbers only with no error.
 
 ---
 
-## Tab: "What did each category earn?"
+## Tab: "How do the categories compare?"
 
 All 4 lagging KPIs for all categories. A toggle switches between corrected and legacy
 engine data. Only Conjured numbers change; all other categories are identical in both
@@ -180,23 +194,6 @@ with enough days); no lot id is hardcoded in the app.
 
 ---
 
-## Tab: "Is this lot worth buying?"
-
-Allison enters the initial quality of a lot that just arrived. The app shows:
-
-- The quality bucket it falls into (computed from KPI 5 results)
-- Number of lots in that bucket in September
-- Profit per gold for that bucket
-- A plain-language verdict: "Lots in this range lost money" or "Lots in this range made money"
-
-The crossover line is always visible above the input, phrased as a rule Allison can
-use in a contract negotiation. The crossover quality value is read from the KPI 5
-results, not hardcoded.
-
-No live projection. Bucket results come from the KPI 5 data already computed at startup.
-
----
-
 ## UI: inn/ledger theme
 
 The goal is calm and readable, not flashy. The inn/ledger direction means:
@@ -208,6 +205,16 @@ Implemented via `.streamlit/config.toml` for base colors and a small CSS block
 (injected once in `main.py` via `st.markdown`) for font and table styling. No
 third-party component libraries.
 
+Page title and wide layout set via `st.set_page_config` (must be the first Streamlit
+call in the script).
+
+**Dark mode:** Streamlit 1.40 supports only one custom color palette in config.toml.
+The built-in toggle (hamburger menu) switches to Streamlit's default dark colors,
+ignoring the parchment palette. CSS `@media (prefers-color-scheme: dark)` overrides
+work for elements we inject manually (verdict box, dividers) but not for `st.metric`,
+`st.tabs`, etc. which Streamlit styles internally. App ships with one polished light
+mode; the verdict container has dark-mode CSS so it stays readable if she toggles.
+
 The Streamlit footer and "Made with Streamlit" badge are hidden via CSS.
 
 ---
@@ -217,13 +224,16 @@ The Streamlit footer and "Made with Streamlit" badge are hidden via CSS.
 Each tab's `render(data)` function takes a plain dict. Tests pass fixture data
 directly without needing a running Streamlit server or data folders.
 
-Use `streamlit.testing.v1.AppTest` to test that the full app starts and all tabs
-render without raising an exception. `AppTest.from_file("app/main.py")` runs the
-app in-process. Fixture data replaces the live `analytics/kpis.py` calls via
-monkeypatching at the test boundary.
+Use `streamlit.testing.v1.AppTest` to test that the full app starts and all three
+tabs render without raising an exception. `AppTest.from_file("app/main.py")` runs the
+app in-process. The `kpis` module is replaced with a mock via `monkeypatch.setitem`
+on `sys.modules` before `at.run()`. Because AppTest runs in the same process, Python's
+import cache picks up the mock on the script's `import kpis` line.
 
-These tests run under `gmake test` alongside the existing pytest suite. They require
-Streamlit to be installed (it will be as the new dependency).
+Each tab's `render(data)` guards against empty data (returns early with an error
+message) so the mock returning empty lists does not cause an exception.
+
+These tests run under `gmake test` alongside the existing pytest suite.
 
 ---
 
