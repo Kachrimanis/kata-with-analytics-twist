@@ -14,3 +14,12 @@
 - To check the cleaning I compared it with clean data from the original engine, generated without the noise. Every row matches except Sep 18, so the two assumptions in docs/data_quality.md hold.
 - Then I compared the original engine with mine, both without noise. Only Conjured items change: quality, price, stock and sales. That difference is what the old system got wrong about the supplier.
 - No data check finds the Conjured problem. The Conjured rows look fine: quality is between 0 and 50, the price matches the quality and the stock matches the sales. They are just calculated with the wrong rule, losing 1 quality a day instead of 2. The checks find broken data, not a wrong rule. I found it from the requirements.
+
+## Step 3: the KPIs
+
+- I compare categories per gold spent, because they have different sizes.
+- Most KPIs tell what happened in September. I added quality on arrival as a leading one, because Allison can check it the day a lot arrives and it predicts if the lot will make money.
+- I ran every KPI on the old engine data and on the corrected data. The old data makes Conjured look like a good deal, the corrected data doesn't. This is why the engine had to be fixed first.
+- I didn't look at Conjured alone. Normal loses more, so the question for Allison is "compared to what".
+- For the quality threshold I tried two bucket sizes, so it isn't picked to fit the data.
+- The KPI queries are in one module with tests, so the doc, the dashboard and the agent use the same numbers.
