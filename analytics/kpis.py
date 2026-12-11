@@ -157,14 +157,18 @@ def kpi3_days_on_shelf(conn):
 def kpi4_value_change(conn):
     """KPI 4 (lagging): Value gained or lost vs arrival price per gold invested.
 
-    arrival_price = ROUND(base_price * initial_quality / 50.0) per lot.
+    arrival_price: for Legendary, base_price (fixed pricing, not quality-proportional).
+                   For all others, ROUND(base_price * initial_quality / 50.0, 2).
     Negative means value was lost to decay (Normal, Conjured).
     Positive means value was gained while aging (Aged Brie, Backstage Pass).
     """
     return _rows(conn, """
         WITH arrival AS (
             SELECT item_id,
-                   ROUND(base_price * initial_quality / 50.0) AS arr_price
+                   CASE WHEN category = 'Legendary'
+                        THEN base_price
+                        ELSE ROUND(base_price * initial_quality / 50.0, 2)
+                   END AS arr_price
             FROM items
         ),
         total_cost AS (

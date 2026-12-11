@@ -1,29 +1,35 @@
 """Tests for analytics/kpis.py using a small hand-computable dataset.
 
-Dataset (3 categories, 4 items, 3 days):
+Dataset (5 categories, 6 items, 3 days):
 
   items:
-    P1  Perishable  10 units  cost=5  base=10  q0=40
-    D1  Durable      6 units  cost=10 base=20  q0=20  (starts low, gains value like Aged Brie)
-    C1  Conjured     5 units  cost=5  base=10  q0=45
-    C2  Conjured     5 units  cost=5  base=10  q0=25
+    P1  Perishable  10 units  cost=5   base=10  q0=40
+    D1  Durable      6 units  cost=10  base=20  q0=20  (starts low, gains value like Aged Brie)
+    C1  Conjured     5 units  cost=5   base=10  q0=45
+    C2  Conjured     5 units  cost=5   base=10  q0=25
+    L1  Legendary    2 units  cost=300 base=500 q0=80  (fixed price, not quality-proportional)
+    F1  Fractional   2 units  cost=5   base=7   q0=30  (arrival_price = ROUND(7*30/50,2) = 4.20)
 
-  All prices = ROUND(base_price * quality / 50).
+  All prices = ROUND(base_price * quality / 50, 2).
   Quality values are picked to test the kpi math, they dont follow the engine rules.
 
   sales:
-    P1 day1: 2 at q=40 price=8  rev=16
-    P1 day2: 2 at q=35 price=7  rev=14   (sold below arrival price: decayed)
-    D1 day1: 2 at q=20 price=8  rev=16
-    D1 day2: 1 at q=25 price=10 rev=10   (sold above arrival price: gained value)
-    C1 day1: 4 at q=45 price=9  rev=36
-    C2 day1: 2 at q=25 price=5  rev=10
+    P1 day1: 2 at q=40 price=8    rev=16
+    P1 day2: 2 at q=35 price=7    rev=14     (sold below arrival price: decayed)
+    D1 day1: 2 at q=20 price=8    rev=16
+    D1 day2: 1 at q=25 price=10   rev=10     (sold above arrival price: gained value)
+    C1 day1: 4 at q=45 price=9    rev=36
+    C2 day1: 2 at q=25 price=5    rev=10
+    L1 day1: 1 at price=500       rev=500    (Legendary: fixed price = base_price)
+    F1 day1: 1 at price=4.20      rev=4.20   (sold at exactly arrival price: 2-decimal rounding)
 
   daily_inventory (EOD = day 3):
-    P1 day1 q=40 hand=10 | day2 q=35 hand=8 | day3 q=0  hand=6  (6 write-offs)
-    D1 day1 q=20 hand=6  | day2 q=25 hand=4 | day3 q=30 hand=3  (3 excess)
-    C1 day1 q=45 hand=5  | day2 q=43 hand=1 | day3 q=0  hand=1  (1 write-off)
-    C2 day1 q=25 hand=5  | day2 q=23 hand=3 | day3 q=0  hand=3  (3 write-offs)
+    P1 day1 q=40  hand=10 | day2 q=35 hand=8 | day3 q=0  hand=6  (6 write-offs)
+    D1 day1 q=20  hand=6  | day2 q=25 hand=4 | day3 q=30 hand=3  (3 excess)
+    C1 day1 q=45  hand=5  | day2 q=43 hand=1 | day3 q=0  hand=1  (1 write-off)
+    C2 day1 q=25  hand=5  | day2 q=23 hand=3 | day3 q=0  hand=3  (3 write-offs)
+    L1 day1 q=80  hand=2  | day2 q=80 hand=1 | day3 q=80 hand=1  (1 excess, never decays)
+    F1 day1 q=30  hand=2  | day2 q=29 hand=1 | day3 q=28 hand=1  (1 excess)
 
 Hand-calculated expected values are in each test docstring.
 """
@@ -44,10 +50,12 @@ def conn():
     """)
     c.execute("""
         INSERT INTO items VALUES
-        ('P1','Perishable','Perishable','S1','2026-01-01',10, 5,10,0.5, 5,40),
-        ('D1','Durable',   'Durable',  'S2','2026-01-01', 6,10,20,0.5,10,20),
-        ('C1','ConjHigh',  'Conjured', 'S3','2026-01-01', 5, 5,10,0.5,10,45),
-        ('C2','ConjLow',   'Conjured', 'S3','2026-01-01', 5, 5,10,0.5,10,25)
+        ('P1','Perishable','Perishable','S1','2026-01-01',10,  5, 10,0.5, 5,40),
+        ('D1','Durable',   'Durable',  'S2','2026-01-01', 6, 10, 20,0.5,10,20),
+        ('C1','ConjHigh',  'Conjured', 'S3','2026-01-01', 5,  5, 10,0.5,10,45),
+        ('C2','ConjLow',   'Conjured', 'S3','2026-01-01', 5,  5, 10,0.5,10,25),
+        ('L1','Legendary', 'Legendary','S4','2026-01-01', 2,300,500,0.1,99,80),
+        ('F1','Fractional','Fractional','S5','2026-01-01',2,  5,  7,0.5,10,30)
     """)
     c.execute("""
         CREATE TABLE sales (
@@ -57,12 +65,14 @@ def conn():
     """)
     c.execute("""
         INSERT INTO sales VALUES
-        (1,'2026-01-01','P1',2, 8, 16),
-        (2,'2026-01-02','P1',2, 7, 14),
-        (3,'2026-01-01','D1',2, 8, 16),
-        (4,'2026-01-02','D1',1,10, 10),
-        (5,'2026-01-01','C1',4, 9, 36),
-        (6,'2026-01-01','C2',2, 5, 10)
+        (1,'2026-01-01','P1',2,  8,   16),
+        (2,'2026-01-02','P1',2,  7,   14),
+        (3,'2026-01-01','D1',2,  8,   16),
+        (4,'2026-01-02','D1',1, 10,   10),
+        (5,'2026-01-01','C1',4,  9,   36),
+        (6,'2026-01-01','C2',2,  5,   10),
+        (7,'2026-01-01','L1',1,500,  500),
+        (8,'2026-01-01','F1',1,4.20, 4.20)
     """)
     c.execute("""
         CREATE TABLE daily_inventory (
@@ -72,18 +82,24 @@ def conn():
     """)
     c.execute("""
         INSERT INTO daily_inventory VALUES
-        ('2026-01-01','P1','Perishable','Perishable', 5,40, 8,10),
-        ('2026-01-02','P1','Perishable','Perishable', 4,35, 7, 8),
-        ('2026-01-03','P1','Perishable','Perishable', 3, 0, 0, 6),
-        ('2026-01-01','D1','Durable',  'Durable',   10,20, 8, 6),
-        ('2026-01-02','D1','Durable',  'Durable',    9,25,10, 4),
-        ('2026-01-03','D1','Durable',  'Durable',    8,30,12, 3),
-        ('2026-01-01','C1','ConjHigh', 'Conjured',  10,45, 9, 5),
-        ('2026-01-02','C1','ConjHigh', 'Conjured',   9,43, 9, 1),
-        ('2026-01-03','C1','ConjHigh', 'Conjured',   8, 0, 0, 1),
-        ('2026-01-01','C2','ConjLow',  'Conjured',  10,25, 5, 5),
-        ('2026-01-02','C2','ConjLow',  'Conjured',   9,23, 5, 3),
-        ('2026-01-03','C2','ConjLow',  'Conjured',   8, 0, 0, 3)
+        ('2026-01-01','P1','Perishable','Perishable', 5,40, 8,   10),
+        ('2026-01-02','P1','Perishable','Perishable', 4,35, 7,    8),
+        ('2026-01-03','P1','Perishable','Perishable', 3, 0, 0,    6),
+        ('2026-01-01','D1','Durable',  'Durable',   10,20, 8,    6),
+        ('2026-01-02','D1','Durable',  'Durable',    9,25,10,    4),
+        ('2026-01-03','D1','Durable',  'Durable',    8,30,12,    3),
+        ('2026-01-01','C1','ConjHigh', 'Conjured',  10,45, 9,    5),
+        ('2026-01-02','C1','ConjHigh', 'Conjured',   9,43, 9,    1),
+        ('2026-01-03','C1','ConjHigh', 'Conjured',   8, 0, 0,    1),
+        ('2026-01-01','C2','ConjLow',  'Conjured',  10,25, 5,    5),
+        ('2026-01-02','C2','ConjLow',  'Conjured',   9,23, 5,    3),
+        ('2026-01-03','C2','ConjLow',  'Conjured',   8, 0, 0,    3),
+        ('2026-01-01','L1','Legendary','Legendary', 99,80,500,   2),
+        ('2026-01-02','L1','Legendary','Legendary', 99,80,500,   1),
+        ('2026-01-03','L1','Legendary','Legendary', 99,80,500,   1),
+        ('2026-01-01','F1','Fractional','Fractional',10,30,4.20, 2),
+        ('2026-01-02','F1','Fractional','Fractional', 9,29,4.06, 1),
+        ('2026-01-03','F1','Fractional','Fractional', 8,28,3.92, 1)
     """)
     yield c
     c.close()
@@ -155,18 +171,30 @@ def test_kpi3_days_on_shelf(conn):
 
 def test_kpi4_value_change(conn):
     """
-    Perishable: arrival_price=ROUND(10*40/50)=8; at_arrival=4*8=32; actual=30
+    Perishable: arrival_price=ROUND(10*40/50,2)=8.0; at_arrival=4*8=32; actual=30
                 value_change=(30-32)/50 = -2/50 = -0.040  (sold below arrival: decayed)
-    Durable:    arrival_price=ROUND(20*20/50)=8; at_arrival=3*8=24; actual=26
+    Durable:    arrival_price=ROUND(20*20/50,2)=8.0; at_arrival=3*8=24; actual=26
                 value_change=(26-24)/60 = 2/60 = +0.033   (sold above arrival: gained value)
-    Conjured:   C1 arr=ROUND(10*45/50)=9, 4 units -> at_arrival=36; actual=36
-                C2 arr=ROUND(10*25/50)=5, 2 units -> at_arrival=10; actual=10
+    Conjured:   C1 arr=ROUND(10*45/50,2)=9.0, 4 units -> at_arrival=36; actual=36
+                C2 arr=ROUND(10*25/50,2)=5.0, 2 units -> at_arrival=10; actual=10
                 value_change=(46-46)/50 = 0.000
+    Legendary:  arrival_price=base_price=500 (not quality-proportional)
+                1 unit sold at 500; at_arrival=500; actual=500
+                value_change=0/600 = 0.000
+                (without the Legendary fix, old code would use ROUND(500*80/50,2)=800,
+                 giving value_change=(500-800)/600 = -0.500 - wrong)
+    Fractional: arrival_price=ROUND(7*30/50,2)=4.20 (not 4, the 0-decimal rounding)
+                1 unit sold at 4.20; at_arrival=4.20; actual=4.20
+                value_change=0/10 = 0.000
+                (without the 2-decimal fix, old code would use ROUND(7*30/50)=4,
+                 giving value_change=(4.20-4.0)/10 = +0.020 - wrong)
     """
     rows = by_cat(kpis.kpi4_value_change(conn))
-    assert rows["Perishable"]["value_change_per_gold"] == pytest.approx(-0.040, abs=1e-3)
-    assert rows["Durable"]["value_change_per_gold"]    == pytest.approx(0.033,  abs=1e-3)
-    assert rows["Conjured"]["value_change_per_gold"]   == pytest.approx(0.000,  abs=1e-3)
+    assert rows["Perishable"]["value_change_per_gold"]  == pytest.approx(-0.040, abs=1e-3)
+    assert rows["Durable"]["value_change_per_gold"]     == pytest.approx(0.033,  abs=1e-3)
+    assert rows["Conjured"]["value_change_per_gold"]    == pytest.approx(0.000,  abs=1e-3)
+    assert rows["Legendary"]["value_change_per_gold"]   == pytest.approx(0.000,  abs=1e-3)
+    assert rows["Fractional"]["value_change_per_gold"]  == pytest.approx(0.000,  abs=1e-3)
 
 
 def test_kpi5_quality_buckets(conn):
