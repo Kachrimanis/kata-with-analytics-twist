@@ -13,6 +13,7 @@ These rules apply to every agent (Claude, Copilot, or any other AI) working in t
 
 - **Never touch the `Item` class.** Kata rule, non-negotiable.
 - **Every number in docs, the memo, or the dashboard must come from code that ran**, never from a guess or manual calculation.
+- **Every explanation of a number is checked with a query before it is written.** If it was not checked, say so.
 - **Do not add dependencies without asking.**
 - **No long dashes in any file.** Use a colon, a plain hyphen, or rewrite the sentence.
 - **Never commit files in `docs/ai-conversation/`.** They contain personal email in the header. Remove the header before submission.
