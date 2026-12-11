@@ -17,7 +17,7 @@ $(VENV): pyproject.toml
 test: $(VENV) test-python ## run all tests
 
 test-python: $(VENV) ## run python tests
-	pytest python/tests/
+	pytest
 	
 lint: $(VENV) ## Linting - only report issues, don't fix
 	@echo "TODO: Add linting commands here"
@@ -34,6 +34,9 @@ data-cleaned: $(VENV) ## clean data/ and write to data_cleaned/
 
 profile: $(VENV) ## profile data quality in data/ (or pass FOLDER=data_cleaned etc.)
 	python tools/profile_data.py $(FOLDER)
+
+kpis: $(VENV) ## compute KPIs for data_corrected and data_legacy_clean
+	python tools/compute_kpis.py
 
 data-legacy: $(VENV) ## regenerate data_legacy_clean/ using the original engine at f8ffbca
 	@git worktree remove --force /tmp/gr-legacy 2>/dev/null || true

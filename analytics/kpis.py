@@ -1,0 +1,245 @@
+"""KPI calculations for the Gilded Rose analytics assignment.
+
+Each function takes a DuckDB connection with items, sales, and daily_inventory
+tables already loaded. Returns a list of dicts, one per category (or bucket).
+Importable by the dashboard and the AI agent without change.
+"""
+import duckdb
+
+
+def load_connection(data_dir: str) -> duckdb.DuckDBPyConnection:
+    """Load an in-memory DuckDB connection from a data directory."""
+    conn = duckdb.connect()
+    for table in ("items", "sales", "daily_inventory"):
+        conn.execute(
+            f"CREATE TABLE {table} AS "
+            f"SELECT * FROM read_csv_auto('{data_dir}/{table}.csv')"
+        )
+    return conn
+
+
+def _rows(conn, sql):
+    cur = conn.execute(sql)
+    cols = [d[0] for d in cur.description]
+    return [dict(zip(cols, row)) for row in cur.fetchall()]
+
+
+def kpi1_gross_profit(conn):
+    """KPI 1 (lagging): Gross profit per gold invested.
+
+    profit = revenue - COGS - write-off cost
+    normalized by total capital deployed (all units * unit_cost).
+    Unsold sellable stock (quality > 0 at EOD) is an asset, not a cost.
+    """
+    return _rows(conn, """
+        WITH sold AS (
+            SELECT item_id, SUM(units) AS units_sold, SUM(revenue) AS revenue
+            FROM sales
+            GROUP BY item_id
+        ),
+        writeoffs AS (
+            SELECT item_id, SUM(units_on_hand) AS wo_units
+            FROM daily_inventory
+            WHERE date = (SELECT MAX(date) FROM daily_inventory)
+              AND quality = 0 AND units_on_hand > 0
+            GROUP BY item_id
+        )
+        SELECT
+            i.category,
+            SUM(i.units_purchased * i.unit_cost)                                AS total_cost,
+            SUM(COALESCE(s.revenue, 0))                                         AS revenue,
+            ROUND(
+                (SUM(COALESCE(s.revenue, 0))
+                 - SUM(COALESCE(s.units_sold, 0) * i.unit_cost)
+                 - SUM(COALESCE(wo.wo_units, 0) * i.unit_cost))
+                / NULLIF(SUM(i.units_purchased * i.unit_cost), 0),
+            3) AS profit_per_gold
+        FROM items i
+        LEFT JOIN sold      s  ON i.item_id = s.item_id
+        LEFT JOIN writeoffs wo ON i.item_id = wo.item_id
+        GROUP BY i.category
+        ORDER BY i.category
+    """)
+
+
+def sell_through(conn):
+    """Supporting metric: fraction of purchased units that sold."""
+    return _rows(conn, """
+        WITH sold AS (
+            SELECT item_id, SUM(units) AS units_sold FROM sales GROUP BY item_id
+        )
+        SELECT
+            i.category,
+            SUM(i.units_purchased)                                              AS units_purchased,
+            COALESCE(SUM(s.units_sold), 0)                                      AS units_sold,
+            ROUND(COALESCE(SUM(s.units_sold), 0) * 1.0
+                  / NULLIF(SUM(i.units_purchased), 0), 3)                       AS sell_through
+        FROM items i
+        LEFT JOIN sold s ON i.item_id = s.item_id
+        GROUP BY i.category
+        ORDER BY i.category
+    """)
+
+
+def kpi2_excess_obsolescence(conn):
+    """KPI 2 (lagging): Excess and Obsolescence per gold invested.
+
+    obsolescence_per_gold: cost of quality-0 unsold stock at EOD / total capital
+    excess_per_gold: cost of quality>0 unsold stock at EOD / total capital
+    """
+    return _rows(conn, """
+        WITH total_cost AS (
+            SELECT category, SUM(units_purchased * unit_cost) AS total_cost
+            FROM items
+            GROUP BY category
+        ),
+        eod AS (
+            SELECT d.item_id, i.category, d.units_on_hand, d.quality, i.unit_cost
+            FROM daily_inventory d
+            JOIN items i ON d.item_id = i.item_id
+            WHERE d.date = (SELECT MAX(date) FROM daily_inventory)
+              AND d.units_on_hand > 0
+        )
+        SELECT
+            tc.category,
+            tc.total_cost,
+            COALESCE(SUM(CASE WHEN e.quality = 0
+                              THEN e.units_on_hand * e.unit_cost ELSE 0 END), 0)
+                AS obsolescence_gold,
+            COALESCE(SUM(CASE WHEN e.quality > 0
+                              THEN e.units_on_hand * e.unit_cost ELSE 0 END), 0)
+                AS excess_gold,
+            ROUND(COALESCE(SUM(CASE WHEN e.quality = 0
+                                    THEN e.units_on_hand * e.unit_cost ELSE 0 END), 0)
+                  / NULLIF(tc.total_cost, 0), 3)
+                AS obsolescence_per_gold,
+            ROUND(COALESCE(SUM(CASE WHEN e.quality > 0
+                                    THEN e.units_on_hand * e.unit_cost ELSE 0 END), 0)
+                  / NULLIF(tc.total_cost, 0), 3)
+                AS excess_per_gold
+        FROM total_cost tc
+        LEFT JOIN eod e ON tc.category = e.category
+        GROUP BY tc.category, tc.total_cost
+        ORDER BY tc.category
+    """)
+
+
+def kpi3_days_on_shelf(conn):
+    """KPI 3 (lagging): Days of sellable inventory per unit sold.
+
+    SUM(units_on_hand WHERE quality > 0) / total_units_sold across all days.
+    For Aged Brie the direction is reversed: more days means more value gained.
+    """
+    return _rows(conn, """
+        WITH sellable AS (
+            SELECT d.item_id, i.category, SUM(d.units_on_hand) AS unit_days
+            FROM daily_inventory d
+            JOIN items i ON d.item_id = i.item_id
+            WHERE d.quality > 0 AND d.units_on_hand > 0
+            GROUP BY d.item_id, i.category
+        ),
+        sold AS (
+            SELECT item_id, SUM(units) AS units_sold FROM sales GROUP BY item_id
+        )
+        SELECT
+            s.category,
+            SUM(s.unit_days)                                                    AS total_unit_days,
+            COALESCE(SUM(so.units_sold), 0)                                     AS total_units_sold,
+            ROUND(SUM(s.unit_days) * 1.0
+                  / NULLIF(COALESCE(SUM(so.units_sold), 0), 0), 1)             AS days_per_unit_sold
+        FROM sellable s
+        LEFT JOIN sold so ON s.item_id = so.item_id
+        GROUP BY s.category
+        ORDER BY s.category
+    """)
+
+
+def kpi4_value_change(conn):
+    """KPI 4 (lagging): Value gained or lost vs arrival price per gold invested.
+
+    arrival_price = ROUND(base_price * initial_quality / 50.0) per lot.
+    Negative means value was lost to decay (Normal, Conjured).
+    Positive means value was gained while aging (Aged Brie, Backstage Pass).
+    """
+    return _rows(conn, """
+        WITH arrival AS (
+            SELECT item_id,
+                   ROUND(base_price * initial_quality / 50.0) AS arr_price
+            FROM items
+        ),
+        total_cost AS (
+            SELECT category, SUM(units_purchased * unit_cost) AS total_cost
+            FROM items GROUP BY category
+        )
+        SELECT
+            i.category,
+            tc.total_cost,
+            ROUND(SUM(s.units * ap.arr_price), 2)                               AS revenue_at_arrival,
+            ROUND(SUM(s.revenue), 2)                                            AS actual_revenue,
+            ROUND(SUM(s.revenue) - SUM(s.units * ap.arr_price), 2)             AS value_change,
+            ROUND((SUM(s.revenue) - SUM(s.units * ap.arr_price))
+                  / NULLIF(tc.total_cost, 0), 3)                                AS value_change_per_gold
+        FROM sales s
+        JOIN items i      ON s.item_id = i.item_id
+        JOIN arrival ap   ON s.item_id = ap.item_id
+        JOIN total_cost tc ON i.category = tc.category
+        GROUP BY i.category, tc.total_cost
+        ORDER BY i.category
+    """)
+
+
+def kpi5_quality_buckets(conn, bucket_size=5):
+    """KPI 5 (leading): Profit per gold by initial quality bucket, Conjured only.
+
+    Uses the same profit formula as KPI 1. Allison observes initial_quality on
+    day 1 of each lot, before it sells or decays.
+    """
+    b = int(bucket_size)
+    return _rows(conn, f"""
+        WITH lot_metrics AS (
+            SELECT
+                i.item_id,
+                CAST(FLOOR(i.initial_quality / {b}) * {b} AS INT) AS bucket_low,
+                i.units_purchased * i.unit_cost                    AS total_cost,
+                COALESCE(s.revenue, 0)                             AS revenue,
+                COALESCE(s.units_sold, 0) * i.unit_cost            AS cogs,
+                COALESCE(wo.wo_units, 0) * i.unit_cost             AS writeoff_cost
+            FROM items i
+            LEFT JOIN (
+                SELECT item_id, SUM(revenue) AS revenue, SUM(units) AS units_sold
+                FROM sales GROUP BY item_id
+            ) s ON i.item_id = s.item_id
+            LEFT JOIN (
+                SELECT item_id, SUM(units_on_hand) AS wo_units
+                FROM daily_inventory
+                WHERE date = (SELECT MAX(date) FROM daily_inventory)
+                  AND quality = 0 AND units_on_hand > 0
+                GROUP BY item_id
+            ) wo ON i.item_id = wo.item_id
+            WHERE i.category = 'Conjured'
+        )
+        SELECT
+            bucket_low                                                          AS quality_min,
+            bucket_low + {b} - 1                                               AS quality_max,
+            COUNT(*)                                                            AS lots,
+            ROUND((SUM(revenue) - SUM(cogs) - SUM(writeoff_cost))
+                  / NULLIF(SUM(total_cost), 0), 3)                             AS profit_per_gold
+        FROM lot_metrics
+        GROUP BY bucket_low
+        ORDER BY bucket_low
+    """)
+
+
+def conjured_breakeven(conn):
+    """Break-even unit cost for Conjured given actual sell-through and revenue."""
+    return _rows(conn, """
+        SELECT
+            ROUND(SUM(s.revenue) / NULLIF(SUM(i.units_purchased), 0), 2)       AS breakeven_unit_cost,
+            ROUND(SUM(i.units_purchased * i.unit_cost)
+                  / NULLIF(SUM(i.units_purchased), 0), 2)                      AS actual_unit_cost
+        FROM items i
+        LEFT JOIN (
+            SELECT item_id, SUM(revenue) AS revenue FROM sales GROUP BY item_id
+        ) s ON i.item_id = s.item_id
+        WHERE i.category = 'Conjured'
+    """)
