@@ -1,7 +1,23 @@
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "auto"
+
+[logger]
+hideWelcomeMessage = true
+
 [theme]
-base = "light"
+font = "serif"
 primaryColor = "#C9A227"
+
+[theme.light]
 backgroundColor = "#F5F0E8"
 secondaryBackgroundColor = "#EDE8DC"
 textColor = "#2C2416"
-font = "serif"
+
+[theme.dark]
+primaryColor = "#D4A843"
+backgroundColor = "#1a1612"
+secondaryBackgroundColor = "#2a2318"
+textColor = "#e8dfc8"

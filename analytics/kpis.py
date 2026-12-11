@@ -18,8 +18,8 @@ def load_connection(data_dir: str) -> duckdb.DuckDBPyConnection:
     return conn
 
 
-def _rows(conn, sql):
-    cur = conn.execute(sql)
+def _rows(conn, sql, params=None):
+    cur = conn.execute(sql, params) if params else conn.execute(sql)
     cols = [d[0] for d in cur.description]
     return [dict(zip(cols, row)) for row in cur.fetchall()]
 
@@ -192,8 +192,8 @@ def kpi4_value_change(conn):
     """)
 
 
-def kpi5_quality_buckets(conn, bucket_size=5):
-    """KPI 5 (leading): Profit per gold by initial quality bucket, Conjured only.
+def kpi5_quality_buckets(conn, bucket_size=5, category="Conjured"):
+    """KPI 5 (leading): Profit per gold by initial quality bucket.
 
     Uses the same profit formula as KPI 1. Allison observes initial_quality on
     day 1 of each lot, before it sells or decays.
@@ -220,7 +220,7 @@ def kpi5_quality_buckets(conn, bucket_size=5):
                   AND quality = 0 AND units_on_hand > 0
                 GROUP BY item_id
             ) wo ON i.item_id = wo.item_id
-            WHERE i.category = 'Conjured'
+            WHERE i.category = ?
         )
         SELECT
             bucket_low                                                          AS quality_min,
@@ -231,11 +231,11 @@ def kpi5_quality_buckets(conn, bucket_size=5):
         FROM lot_metrics
         GROUP BY bucket_low
         ORDER BY bucket_low
-    """)
+    """, [category])
 
 
-def conjured_breakeven(conn):
-    """Break-even unit cost for Conjured given actual sell-through and revenue."""
+def breakeven(conn, category="Conjured"):
+    """Break-even unit cost for a category given actual sell-through and revenue."""
     return _rows(conn, """
         SELECT
             ROUND(SUM(s.revenue) / NULLIF(SUM(i.units_purchased), 0), 2)       AS breakeven_unit_cost,
@@ -245,5 +245,34 @@ def conjured_breakeven(conn):
         LEFT JOIN (
             SELECT item_id, SUM(revenue) AS revenue FROM sales GROUP BY item_id
         ) s ON i.item_id = s.item_id
-        WHERE i.category = 'Conjured'
-    """)
+        WHERE i.category = ?
+    """, [category])
+
+
+def lot_detail(conn, category="Conjured"):
+    """Per-lot profit/gold for scatter plots and drill-downs."""
+    return _rows(conn, """
+        SELECT
+            i.item_id,
+            i.initial_quality,
+            ROUND(
+                (COALESCE(s.revenue, 0)
+                 - COALESCE(s.units_sold, 0) * i.unit_cost
+                 - COALESCE(wo.wo_units, 0) * i.unit_cost)
+                / NULLIF(i.units_purchased * i.unit_cost, 0),
+            3) AS profit_per_gold
+        FROM items i
+        LEFT JOIN (
+            SELECT item_id, SUM(revenue) AS revenue, SUM(units) AS units_sold
+            FROM sales GROUP BY item_id
+        ) s ON i.item_id = s.item_id
+        LEFT JOIN (
+            SELECT item_id, SUM(units_on_hand) AS wo_units
+            FROM daily_inventory
+            WHERE date = (SELECT MAX(date) FROM daily_inventory)
+              AND quality = 0 AND units_on_hand > 0
+            GROUP BY item_id
+        ) wo ON i.item_id = wo.item_id
+        WHERE i.category = ?
+        ORDER BY i.initial_quality
+    """, [category])

@@ -8,25 +8,42 @@ if _analytics not in sys.path:
     sys.path.insert(0, _analytics)
 
 import kpis as _kpis
-from tabs import decision, kpis as kpis_tab, data_quality, simulator
+from tabs import decision, delivery, kpis as kpis_tab, data_quality
+
+st.set_page_config(
+    page_title="The Gilded Rose Ledger",
+    layout="wide",
+)
 
 # To add a tab: one import above, one entry here.
 _TABS = [
-    ("Should we renew?",             decision),
-    ("What did each category earn?", kpis_tab),
-    ("Can we trust these numbers?",  data_quality),
-    ("Is this lot worth buying?",    simulator),
+    ("Should we renew?",              decision),
+    ("Check a delivery",              delivery),
+    ("How do the categories compare?", kpis_tab),
+    ("Can we trust the numbers?",     data_quality),
 ]
 
 _CSS = """
 <style>
-#MainMenu {visibility: hidden;}
 footer {visibility: hidden;}
-header {visibility: hidden;}
 </style>
 """
 
 st.markdown(_CSS, unsafe_allow_html=True)
+st.markdown(
+    '<p style="font-family: Georgia, serif; font-size: 1.4rem; '
+    'color: var(--text-color); margin: 0 0 0.25rem 0;">'
+    '\U0001F4D6 The Gilded Rose Ledger</p>',
+    unsafe_allow_html=True,
+)
+
+
+def _find_crossover(kpi5):
+    profitable = [
+        b["quality_min"] for b in kpi5
+        if b.get("profit_per_gold") is not None and b["profit_per_gold"] >= 0
+    ]
+    return min(profitable) if profitable else None
 
 
 @st.cache_data
@@ -35,6 +52,7 @@ def _load_all_data():
     data_l = os.path.join(REPO_ROOT, "data_legacy_clean")
     conn_c = _kpis.load_connection(data_c)
     conn_l = _kpis.load_connection(data_l)
+    kpi5 = _kpis.kpi5_quality_buckets(conn_c)
     return {
         "kpi1_corrected": _kpis.kpi1_gross_profit(conn_c),
         "kpi1_legacy":    _kpis.kpi1_gross_profit(conn_l),
@@ -44,8 +62,10 @@ def _load_all_data():
         "kpi3_legacy":    _kpis.kpi3_days_on_shelf(conn_l),
         "kpi4_corrected": _kpis.kpi4_value_change(conn_c),
         "kpi4_legacy":    _kpis.kpi4_value_change(conn_l),
-        "kpi5":           _kpis.kpi5_quality_buckets(conn_c),
-        "breakeven":      _kpis.conjured_breakeven(conn_c),
+        "kpi5":           kpi5,
+        "breakeven":      _kpis.breakeven(conn_c),
+        "lot_detail":     _kpis.lot_detail(conn_c),
+        "crossover_quality": _find_crossover(kpi5),
     }
 
 

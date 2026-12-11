@@ -210,11 +210,23 @@ def test_kpi5_quality_buckets(conn):
     assert rows[40]["profit_per_gold"] == pytest.approx(0.440,  abs=1e-3)
 
 
-def test_conjured_breakeven(conn):
+def test_breakeven(conn):
     """
     total_revenue=46, units_purchased=10 -> breakeven=46/10=4.60
     total_cost=50, units=10              -> actual=50/10=5.00
     """
-    rows = kpis.conjured_breakeven(conn)
+    rows = kpis.breakeven(conn)
     assert rows[0]["breakeven_unit_cost"] == pytest.approx(4.60, abs=0.01)
     assert rows[0]["actual_unit_cost"]    == pytest.approx(5.00, abs=0.01)
+
+
+def test_lot_detail(conn):
+    """
+    C1 (quality 45): profit=(36-20-5)/25  = 11/25 = 0.440
+    C2 (quality 25): profit=(10-10-15)/25 = -15/25 = -0.600
+    """
+    rows = {r["item_id"]: r for r in kpis.lot_detail(conn)}
+    assert rows["C1"]["initial_quality"] == 45
+    assert rows["C1"]["profit_per_gold"] == pytest.approx(0.440, abs=1e-3)
+    assert rows["C2"]["initial_quality"] == 25
+    assert rows["C2"]["profit_per_gold"] == pytest.approx(-0.600, abs=1e-3)

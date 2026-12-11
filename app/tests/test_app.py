@@ -1,23 +1,9 @@
 import sys
 import types
 import os
-import pytest
 from streamlit.testing.v1 import AppTest
 
 MAIN_PATH = os.path.join(os.path.dirname(__file__), "..", "main.py")
-
-FIXTURE_DATA = {
-    "kpi1_corrected": [],
-    "kpi1_legacy":    [],
-    "kpi2_corrected": [],
-    "kpi2_legacy":    [],
-    "kpi3_corrected": [],
-    "kpi3_legacy":    [],
-    "kpi4_corrected": [],
-    "kpi4_legacy":    [],
-    "kpi5":           [],
-    "breakeven":      [],
-}
 
 
 def _mock_kpis_module():
@@ -27,8 +13,9 @@ def _mock_kpis_module():
     m.kpi2_excess_obsolescence = lambda *a: []
     m.kpi3_days_on_shelf = lambda *a: []
     m.kpi4_value_change = lambda *a: []
-    m.kpi5_quality_buckets = lambda *a: []
-    m.conjured_breakeven = lambda *a: []
+    m.kpi5_quality_buckets = lambda *a, **kw: []
+    m.breakeven = lambda *a, **kw: []
+    m.lot_detail = lambda *a, **kw: []
     return m
 
 
@@ -44,8 +31,9 @@ def test_all_tabs_render(monkeypatch):
     at = AppTest.from_file(MAIN_PATH, default_timeout=30)
     at.run()
     assert not at.exception
+    # decision tab: empty data triggers the error guard
+    assert any("Data not loaded" in e.value for e in at.error)
+    # stub tabs render their titles
     titles = [t.value for t in at.title]
-    assert "Should we renew?" in titles
-    assert "What did each category earn?" in titles
-    assert "Can we trust these numbers?" in titles
-    assert "Is this lot worth buying?" in titles
+    assert "How do the categories compare?" in titles
+    assert "Can we trust the numbers?" in titles

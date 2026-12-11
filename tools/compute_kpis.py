@@ -138,7 +138,7 @@ def _print_kpi5(conn_c, c_k1):
             print(f"  {qrange:<10} {r['lots']:>5} {_fmt(r['profit_per_gold'], '+.3f'):>12}")
         print()
 
-    be = kpis.conjured_breakeven(conn_c)
+    be = kpis.breakeven(conn_c)
     if be:
         r = be[0]
         brie = c_k1.get("Aged Brie", {}).get("profit_per_gold")
