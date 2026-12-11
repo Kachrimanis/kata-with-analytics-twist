@@ -2,7 +2,7 @@
 
 ## Goal
 
-Define 3-5 KPIs that answer "Was the Conjured supplier a good deal?", compute them
+Define 5 KPIs that answer "Was the Conjured supplier a good deal?", compute them
 per category on both `data_corrected/` and `data_legacy_clean/`, and identify actionable
 conditions for Allison.
 
@@ -29,258 +29,116 @@ Allison's real question is not just "is Conjured good?" but "is it better than w
 would spend that money on instead?" If she drops Conjured, the gold probably goes to
 more Normal items. So the benchmark is Normal, not some abstract standard.
 
-Preview of profit per gold invested (corrected data):
-
-| Category       | Cost    | Revenue | Profit/gold |
-|----------------|---------|---------|-------------|
-| Aged Brie      | 2,172   | 4,014   | +0.85       |
-| Backstage Pass | 14,432  | 15,168  | +0.05       |
-| Conjured       | 13,380  | 12,976  | -0.03       |
-| Legendary      | 1,500   | 1,500   |  0.00       |
-| Normal         | 15,526  | 10,096  | -0.35       |
-
-Normal loses more money per gold than Conjured. If Allison replaces Conjured with
-Normal, she does worse. This does not mean Conjured is good - it means the bar is low.
-The analysis must show all five categories side by side so Allison can see the full
-picture, not just Conjured in isolation.
+The analysis shows all five categories side by side so Allison can see the full picture.
+Normal is the most likely replacement if Conjured is dropped.
 
 ## Why per-gold-spent
 
-The categories differ in size (Conjured: 65 lots / 1,324 units / 13,380g cost; Normal:
-78 lots / 1,455 units / 15,526g cost; Aged Brie: 19 lots / 362 units / 2,172g cost).
-Comparing totals is misleading. Every KPI is computed per unit of investment (per gold
-spent or per unit purchased) so categories are comparable regardless of size.
+The categories differ in size (Conjured: 65 lots / ~1,324 units; Normal: 78 lots /
+~1,455 units; Aged Brie: 19 lots / ~362 units). Comparing totals is misleading. Every
+KPI is normalized per gold invested so categories are comparable regardless of size.
 
-## KPIs
+## Profit formula
 
-### KPI 1: Gross profit per gold invested
-
-**What it measures:** For every gold coin Allison spent on a category, how much profit
-(or loss) did she get back?
-
-**Formula:** `(total_revenue - total_cost) / total_cost`
+`profit = revenue - COGS - write-off cost`
 
 Where:
-- `total_cost = SUM(units_purchased * unit_cost)` from items.csv
-- `total_revenue = SUM(revenue)` from sales.csv
+- `COGS = units_sold * unit_cost` (cost of goods that were actually sold)
+- `write-off cost = write-off units * unit_cost` (cost of units at quality 0, unsold at EOD)
+- Unsold units at quality > 0 are still inventory (an asset, not a cost)
+- `profit_per_gold = profit / total_capital_deployed`
+- `total_capital_deployed = units_purchased * unit_cost` (all capital put in)
 
-**Why it matters for Allison:** This is the bottom line. A value above 0 means the
-category made money; below 0 means it lost money. It is comparable across categories
-even though they have different volumes and prices.
+This formula applies consistently across KPI 1 and KPI 5.
 
-**DuckDB query (sketch):**
-```sql
-SELECT i.category,
-       SUM(i.units_purchased * i.unit_cost)       AS total_cost,
-       COALESCE(SUM(s.revenue), 0)                 AS total_revenue,
-       ROUND((SUM(s.revenue) - SUM(i.units_purchased * i.unit_cost))
-             / SUM(i.units_purchased * i.unit_cost), 3) AS profit_per_gold
-FROM items i
-LEFT JOIN (SELECT item_id, SUM(revenue) AS revenue FROM sales GROUP BY item_id) s
-  ON i.item_id = s.item_id
-GROUP BY i.category
-ORDER BY i.category
-```
+## KPI structure: lagging and leading
 
-**Edge cases:**
-- Sulfuras (Legendary): 5 units at 300g each, 3 sold at 500g each. Revenue = cost only
-  for sold units; 2 units remain unsold but do not decay, so they are not write-offs.
-  Include in the table but note Legendary in a footnote.
-- Lots bought before Sep 1: cost was incurred before the observation window, but revenue
-  falls inside it. This is consistent across categories (most lots were bought Aug 29-Sep 1)
-  so it does not bias the comparison.
+KPIs 1-4 are lagging: they measure what happened in September. Allison reads them
+at the end of the month to evaluate results.
+
+KPI 5 is leading: Allison sees initial_quality on day 1 of a lot's arrival, before it
+sells or decays. It predicts whether the lot will make money, so she can act on it
+(for example, by setting a contract minimum quality requirement).
 
 ---
 
-### KPI 2: Sell-through rate
+## KPI 1: Gross profit per gold invested  (lagging)
 
-**What it measures:** What fraction of purchased units actually sold during the month?
+**Formula:** `(revenue - COGS - write-off cost) / total_capital_deployed`
 
-**Formula:** `total_units_sold / total_units_purchased`
+**Why it matters:** This is the bottom line. Above 0 means the category made money;
+below 0 means it lost money. Comparable across categories of different sizes.
 
-**Why it matters for Allison:** High sell-through means the item moves. Low sell-through
-means money tied up in stock that sits on the shelf. Combined with KPI 1, it separates
-"profitable because high margin" from "profitable because everything sells."
+**Key edge case:** Unsold sellable stock (quality > 0 at EOD) is excluded from the cost
+side. It is still an asset. Only units that were sold or became worthless are counted
+as costs against revenue.
 
-**DuckDB query (sketch):**
-```sql
-SELECT i.category,
-       SUM(i.units_purchased)                     AS units_purchased,
-       COALESCE(SUM(s.units_sold), 0)             AS units_sold,
-       ROUND(SUM(s.units_sold) * 1.0
-             / SUM(i.units_purchased), 3)          AS sell_through
-FROM items i
-LEFT JOIN (SELECT item_id, SUM(units) AS units_sold FROM sales GROUP BY item_id) s
-  ON i.item_id = s.item_id
-GROUP BY i.category
-ORDER BY i.category
-```
-
-**Edge cases:**
-- Aged Brie: 100% sell-through (quality goes up, demand stays high). This is the benchmark.
-- Backstage Pass: sells well before the concert, then quality drops to 0 and remaining
-  stock is dead. Sell-through rate alone will not capture this risk.
-- Sulfuras: 3 out of 5 sold. Very low demand (0.03/day), but no decay. The 2 unsold units
-  are still at full quality and can sell next month.
+**Supporting column:** sell-through rate (units_sold / units_purchased). Not a main KPI
+because E&O (KPI 2) says the same thing in gold, but useful for context.
 
 ---
 
-### KPI 3: Write-off rate
+## KPI 2: Excess and Obsolescence per gold invested  (lagging)
 
-**What it measures:** What fraction of purchased units ended the month at quality 0 and
-unsold, meaning they are a total loss?
+**Two sub-metrics, both normalized by total capital deployed:**
 
-**Formula:** `units_at_quality_0_and_unsold / total_units_purchased`
+- `obsolescence_per_gold = SUM(write-off units * unit_cost) / total_capital`
+  Obsolescence is permanent: units at quality 0 at EOD cannot recover value.
+- `excess_per_gold = SUM(sellable unsold units * unit_cost) / total_capital`
+  Excess is tied-up capital: units still sellable at EOD. They might sell in October,
+  but they represent capital that did not turn over this month.
 
-We define a write-off as: on Sep 30, `quality = 0 AND units_on_hand > 0`. These units
-cannot sell (the data dictionary says "items with quality 0 do not sell") and have no
-recovery path.
-
-**Why it matters for Allison:** This is the cost of fast decay made concrete. A category
-can have decent sell-through but still lose money if the unsold stock is worthless.
-Write-off rate measures how much of the investment is completely unrecoverable.
-
-**DuckDB query (sketch):**
-```sql
-SELECT i.category,
-       SUM(i.units_purchased)        AS units_purchased,
-       COALESCE(SUM(wo.units), 0)    AS units_writeoff,
-       ROUND(COALESCE(SUM(wo.units), 0) * 1.0
-             / SUM(i.units_purchased), 3) AS writeoff_rate
-FROM items i
-LEFT JOIN (
-  SELECT item_id, units_on_hand AS units
-  FROM daily_inventory
-  WHERE date = '2026-09-30' AND quality = 0 AND units_on_hand > 0
-) wo ON i.item_id = wo.item_id
-GROUP BY i.category
-ORDER BY i.category
-```
-
-**Edge cases:**
-- Units unsold at Sep 30 with quality > 0 are not write-offs: they still have value and
-  could sell in October. This applies to Sulfuras (quality 80, permanent) and to some
-  Normal/Conjured lots bought late in the month.
-- Backstage Pass lots whose concert is after Sep 30 also have quality > 0 and are not
-  write-offs yet, but they carry a cliff risk (quality drops to 0 on concert day).
-  Note this in the analysis but do not count them as written off.
+**Why this replaces a unit rate:** All other KPIs are in gold per gold. A unit rate
+would be inconsistent and harder to compare across categories with different unit prices.
 
 ---
 
-### KPI 4: Days of sellable inventory
+## KPI 3: Days of sellable inventory per unit sold  (lagging)
 
-**What it measures:** On average, how many days does a unit of stock remain on the shelf
-in a sellable state (quality > 0) before it is either sold or becomes unsellable?
+**Formula:** `SUM(units_on_hand WHERE quality > 0) / total_units_sold`
 
-This is the shelf-time cost metric. For a perishable good whose price drops every day,
-time on the shelf is money lost.
+Counts unit-days of sellable inventory and divides by units sold. Analogous to
+"days sales of inventory" in quarterly reports.
 
-**Formula:**
+**Why it matters:** Conjured loses 2 quality per day (4 after sell-by). Every extra day
+on the shelf costs more in price erosion for Conjured than for Normal.
 
-For each lot, compute unit-days of sellable inventory:
-```
-sellable_unit_days = SUM over all days of: units_on_hand WHERE quality > 0
-```
-Then: `avg_days_of_inventory = SUM(sellable_unit_days) / total_units_sold`
-
-This is analogous to "days sales of inventory" in quarterly reports:
-inventory in unit-days divided by units sold gives average days per unit sold.
-
-If a lot has 20 units on hand for 10 days and sells 10 of them, it contributed
-200 unit-days for 10 sales = 20 days per unit sold. High values mean stock sits
-too long; low values mean it moves fast.
-
-**Why it matters for Allison:** Conjured items lose 2 quality per day (4 after sell-by).
-Every extra day on the shelf costs more in price erosion for Conjured than for Normal.
-If Conjured has similar days-of-inventory to Normal, the faster decay means more value
-lost per day of shelf time. If Conjured has fewer days (sells faster), the speed might
-compensate.
-
-**DuckDB query (sketch):**
-```sql
-WITH sellable AS (
-  SELECT d.item_id, i.category,
-         SUM(d.units_on_hand) AS unit_days
-  FROM daily_inventory d
-  JOIN items i ON d.item_id = i.item_id
-  WHERE d.quality > 0 AND d.units_on_hand > 0
-  GROUP BY d.item_id, i.category
-),
-sold AS (
-  SELECT item_id, SUM(units) AS units_sold
-  FROM sales GROUP BY item_id
-)
-SELECT s.category,
-       SUM(s.unit_days)                              AS total_unit_days,
-       COALESCE(SUM(so.units_sold), 0)               AS total_units_sold,
-       ROUND(SUM(s.unit_days) * 1.0
-             / NULLIF(SUM(so.units_sold), 0), 1)     AS days_per_unit_sold
-FROM sellable s
-LEFT JOIN sold so ON s.item_id = so.item_id
-GROUP BY s.category
-ORDER BY s.category
-```
-
-**Edge cases:**
-- Sulfuras: quality never changes and demand is near zero (0.03/day). Days-of-inventory
-  will be enormous. Exclude from comparison or show separately.
-- Units still sellable at Sep 30 contribute unit-days but may not sell until October.
-  This inflates the metric for all categories equally, so the comparison is still fair.
-- Lots bought before Sep 1 with quality already declining on day 1: their initial_sell_in
-  and initial_quality vary, but this is consistent across categories.
+**Direction note:** For Normal and Conjured, more days means more value lost. For Aged
+Brie, more days means more value gained (aging improves quality). The number is correct
+for all categories; the interpretation is reversed for Brie.
 
 ---
 
-### KPI 5: Value lost to decay per gold invested
+## KPI 4: Value gained or lost vs arrival price per gold  (lagging)
 
-**What it measures:** How much revenue was lost because items sold below their base
-price, normalized by the cost of buying them.
+**Formula:** `(actual_revenue - SUM(units_sold * arrival_price)) / total_capital`
 
-**Formula:** `(revenue_at_base_price - actual_revenue) / total_cost`
+Where `arrival_price = ROUND(base_price * initial_quality / 50.0)` per lot.
 
-Where:
-- `revenue_at_base_price = SUM(units_sold * base_price)` - what we would have earned
-  if every unit sold at full quality (quality = 50)
-- `actual_revenue = SUM(revenue)` - what we actually earned
-- `total_cost = SUM(units_purchased * unit_cost)` from items.csv
+**Why arrival price, not base price (quality 50):** Comparing against quality-50 would
+penalize Aged Brie (which arrives at low quality and improves) and show a "loss" that
+is not one. Using arrival-day quality as the reference gives:
+- Negative value for Normal and Conjured: sold below what they were worth on arrival
+  (quality decayed before sale).
+- Positive value for Aged Brie and Backstage Pass: sold above arrival price (quality
+  improved while waiting).
+- One formula, correct direction for all categories.
 
-The difference is the revenue lost to quality being below 50 at the time of sale.
+---
 
-**Why it matters for Allison:** Even units that sell lose value every day they sit on
-the shelf, because quality drops and price drops with it. This KPI captures that hidden
-cost. A category with high sell-through but high decay loss is selling a lot of cheap
-goods. Combined with KPI 1, it shows whether profit is being eaten by price erosion.
+## KPI 5: Quality on arrival - Conjured buckets  (leading)
 
-**Interpretation by category:**
-- For Normal and Conjured: this is genuine decay loss. Quality starts high and falls,
-  so every sale below base_price is money lost to shelf time.
-- For Aged Brie: quality starts low and rises, so early sales are below base_price not
-  because of decay but because the item has not matured yet. The metric still works
-  (it measures the gap between base and actual) but the cause is different. Note this.
-- For Backstage Pass: quality rises then drops to 0 at the concert. Sales before the
-  concert may be above or below base depending on timing. Sales after the concert are
-  impossible (quality = 0).
-- For Legendary: quality is always 80, price is always base_price. Decay loss is 0.
+**What it measures:** Profit per gold (KPI 1 formula) for Conjured lots grouped by
+initial_quality in fixed buckets. Two bucket widths (5 and 10) confirm the crossover
+does not move when bins change.
 
-**DuckDB query (sketch):**
-```sql
-SELECT i.category,
-       ROUND(SUM(s.units * i.base_price), 2)       AS revenue_at_base,
-       ROUND(SUM(s.revenue), 2)                     AS actual_revenue,
-       ROUND(SUM(s.units * i.base_price) - SUM(s.revenue), 2) AS value_lost,
-       ROUND((SUM(s.units * i.base_price) - SUM(s.revenue))
-             / tc.total_cost, 3)                     AS decay_loss_per_gold
-FROM sales s
-JOIN items i ON s.item_id = i.item_id
-JOIN (SELECT category, SUM(units_purchased * unit_cost) AS total_cost
-      FROM items GROUP BY category) tc ON i.category = tc.category
-GROUP BY i.category, tc.total_cost
-ORDER BY i.category
-```
+**Why it is leading:** Allison sees initial_quality the day a lot arrives, before it
+sells or decays. If the analysis shows a consistent crossover (below X: loss; above X:
+profit), she can write a minimum quality requirement into the next contract.
 
-**Edge cases:**
-- Aged Brie caveat above: label it "maturation gap" in the narrative, not "decay loss."
-- Sulfuras: always 0. Exclude from narrative.
+**Break-even unit cost:** Given the corrected sell-through and revenue, what unit cost
+would let Conjured break even? `break_even = total_revenue / total_units_purchased`.
+Compare to actual average unit cost to see how much room there is.
 
 ---
 
@@ -290,107 +148,44 @@ Each KPI is computed on both datasets. Expected pattern:
 
 | KPI | Legacy Conjured | Corrected Conjured | Direction |
 |-----|-----------------|-------------------|-----------|
-| Gross profit/gold | +0.50 | -0.03 | Flips to loss |
-| Sell-through | ~65% | ~42% | Worse |
-| Write-off rate | ~35% | ~58% | Worse |
-| Days of inventory | Lower (quality lasts longer) | Higher (quality hits 0 sooner) | Worse |
-| Decay loss/gold | Lower (slower decay) | Higher (2x decay rate) | Worse |
-
-The legacy data would have told Allison that Conjured is her second-best category
-(+0.50 profit/gold, behind only Aged Brie). The corrected data shows it barely breaks
-even (-0.03). That is the strongest argument for why fixing the engine mattered.
+| KPI 1 profit/gold | positive | negative | Flips to loss |
+| KPI 2 obsolescence/gold | lower | higher | Worse |
+| KPI 2 excess/gold | higher | lower | Less excess (more written off) |
+| KPI 3 days/unit sold | lower | higher | Sits longer |
+| KPI 4 value change/gold | less negative | more negative | More decay loss |
 
 The other categories do not change between datasets, so they serve as a stable benchmark.
-All five categories are shown side by side in every table.
 
 ---
 
-## Conditions for renewal
+## Sulfuras (Legendary)
 
-If the answer is "do not renew", Allison needs to know what would change the answer.
-If "renew with conditions", she needs the conditions.
+Shown separately, not in the main comparison. 5 units, no decay, fixed quality 80,
+demand near zero. Including it in the benchmark tables would not help Allison decide
+about Conjured. Appears in its own section of the output for completeness.
 
-**Break-even unit cost:** Given the corrected sell-through and average selling price,
-at what unit_cost would Conjured break even on gross profit? This is:
-`break_even_cost = total_revenue / total_units_purchased`
+---
 
-**Comparison with alternatives:** Show all five categories side by side on every KPI.
-Normal is the most likely replacement if Conjured is dropped, and Normal is worse on
-profit/gold (-0.35 vs -0.03). So "drop Conjured" is not obviously better. The analysis
-must present this honestly: Conjured is not good, but the alternative may be worse.
+## Module structure
 
-**Minimum initial quality:** Show profit/gold for Conjured by initial_quality in fixed
-buckets, using two bucket widths (5 and 10) to check that the crossover does not move
-when the bins change. Include the number of lots in each bucket so the reader can judge
-the sample size.
+**`python/kpis.py`** - one function per KPI, plus `load_connection(data_dir)` and
+`sell_through()`. Each function takes a DuckDB connection with items, sales, and
+daily_inventory tables already loaded. Returns a list of dicts. No CSV output.
+Importable by the dashboard and the AI agent without change.
 
-Preliminary check (from profiling, to be confirmed by the script):
-
-Buckets of 5:
-| Quality | Lots | Profit/gold |
-|---------|------|-------------|
-| 25-29   |    5 | -0.37       |
-| 30-34   |   14 | -0.37       |
-| 35-39   |   19 | -0.31       |
-| 40-44   |   12 | +0.15       |
-| 45-49   |   12 | +0.36       |
-| 50      |    3 | +2.02       |
-
-Buckets of 10:
-| Quality | Lots | Profit/gold |
-|---------|------|-------------|
-| 20-29   |    5 | -0.37       |
-| 30-39   |   33 | -0.33       |
-| 40-49   |   24 | +0.26       |
-| 50+     |    3 | +2.02       |
-
-Both bucket sizes put the crossover at ~40. Below 40: loss. Above 40: profit.
-
-**Could sell_in explain this instead of quality?** No. The correlation between
-initial_quality and initial_sell_in is -0.04 (essentially zero). Average sell_in is
-8-9 days across all quality buckets. sell_in does not show a clear pattern of its own
-either: the two big buckets (5-9 days: 30 lots, 10-14 days: 29 lots) have similar
-average quality (~39 vs ~38) and similar profit/gold (-0.03 vs +0.08). The 0-4 bucket
-(5 lots, avg quality 34.6) looks bad (-0.47), but with only 5 lots and lower quality
-it could be a quality effect. The 15-19 bucket is 1 lot. No actionable sell_in threshold
-emerges from this data.
-
-If the pattern holds in the final numbers, the most actionable condition for Allison
-is a minimum quality on delivery (>= 40) in the contract. This does not require a
-price change. With 65 lots, the buckets have 12-33 lots each, which is enough to see
-a direction but not enough for tight confidence intervals. The plan notes this
-limitation honestly.
-
-**Order size:** Smaller orders reduce exposure to write-offs (less capital at risk in
-unsold stock). If the write-off rate is the main problem, Allison could negotiate smaller,
-more frequent deliveries so stock does not sit as long. This connects directly to KPI 4
-(days of inventory): shorter shelf time means ordering closer to when demand is expected.
+**`tools/compute_kpis.py`** - loads connections for both datasets, calls the kpis module,
+formats and prints the side-by-side comparison. `gmake kpis` runs this.
 
 ---
 
 ## Implementation plan
 
-1. Write `tools/compute_kpis.py` - a DuckDB script that:
-   - Takes a data directory as argument (default: `data_corrected/`)
-   - Computes all 5 KPIs per category
-   - Prints a summary table (all categories side by side)
-   - Outputs a CSV (`kpis.csv`) for the dashboard
-2. Run it on `data_corrected/` and `data_legacy_clean/`, save both outputs.
-3. Add Conjured quality-bucket sub-analysis: profit/gold by initial_quality in fixed
-   buckets of 5 and 10, with lot counts. Also show sell_in has no confounding effect.
-4. Write `docs/kpis.md` with the KPI definitions, the numbers from both runs, the
-   quality-bucket analysis, and the conditions. Every number comes from script output.
-5. Add `gmake kpis` target.
+1. Write `python/kpis.py` with all KPI functions.
+2. Write `tools/compute_kpis.py` to call the module and print results.
+3. Add `gmake kpis` target to Makefile.
+4. Run `gmake kpis`, verify numbers, confirm quality crossover for Conjured.
+5. Write `docs/kpis.md` with KPI definitions and results (separate commit).
 
 **Commits:**
-1. Add `tools/compute_kpis.py` and Makefile target.
+1. Add `python/kpis.py` and `tools/compute_kpis.py` with Makefile target.
 2. Add `docs/kpis.md` with results and analysis.
-
----
-
-## Sulfuras note
-
-Sulfuras is excluded from the category comparison in the narrative. It has 5 units,
-no decay, a fixed price, and near-zero demand. Including it would not help Allison
-decide about Conjured. It appears in the raw output table for completeness but is not
-discussed in the memo.
