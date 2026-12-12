@@ -113,6 +113,70 @@ def _show_by_category(con, label, key_join, diff_cond, lv, rv):
             print(f"    {str(cat):<20} {n:>6}")
 
 
+def compare_summary(left: Path, right: Path) -> dict:
+    """Return structured comparison results for the dashboard.
+
+    Compares two dataset directories table by table.
+    Returns counts of matched, differing, and one-sided rows,
+    plus a category breakdown of inventory differences.
+    """
+    con = duckdb.connect()
+    for pfx, folder in [("l", left), ("r", right)]:
+        for tbl in ["items", "daily_inventory", "sales"]:
+            con.execute(
+                f"CREATE VIEW {pfx}_{tbl} AS "
+                f"SELECT * FROM read_csv_auto('{folder / (tbl + '.csv')}')"
+            )
+
+    diff_cond = (
+        "l.quality != r.quality OR ABS(l.unit_price - r.unit_price) > 0.01"
+        " OR l.sell_in != r.sell_in OR l.units_on_hand != r.units_on_hand"
+    )
+    match_cond = (
+        "l.quality = r.quality AND ABS(l.unit_price - r.unit_price) <= 0.01"
+        " AND l.sell_in = r.sell_in AND l.units_on_hand = r.units_on_hand"
+    )
+    join_on = "l.item_id = r.item_id AND l.date = r.date"
+
+    inv_matched = _n(con,
+        f"SELECT COUNT(*) FROM l_daily_inventory l"
+        f" JOIN r_daily_inventory r ON {join_on} WHERE {match_cond}")
+    inv_differing = _n(con,
+        f"SELECT COUNT(*) FROM l_daily_inventory l"
+        f" JOIN r_daily_inventory r ON {join_on} WHERE {diff_cond}")
+    inv_cats = con.execute(
+        f"SELECT i.category, COUNT(*) AS n"
+        f" FROM l_daily_inventory l"
+        f" JOIN r_daily_inventory r ON {join_on}"
+        f" JOIN l_items i ON l.item_id = i.item_id"
+        f" WHERE {diff_cond}"
+        f" GROUP BY i.category ORDER BY n DESC"
+    ).fetchall()
+
+    sales_join = "l.item_id = r.item_id AND l.date = r.date"
+    sales_legacy_only = _n(con,
+        f"SELECT COUNT(*) FROM l_sales l"
+        f" LEFT JOIN r_sales r ON {sales_join} WHERE r.item_id IS NULL")
+    sales_corrected_only = _n(con,
+        f"SELECT COUNT(*) FROM r_sales r"
+        f" LEFT JOIN l_sales l ON {sales_join} WHERE l.item_id IS NULL")
+    sales_diff = _n(con,
+        f"SELECT COUNT(*) FROM l_sales l"
+        f" JOIN r_sales r ON {sales_join}"
+        f" WHERE l.units != r.units"
+        f" OR ABS(l.unit_price - r.unit_price) > {FLOAT_TOL}"
+        f" OR ABS(l.revenue - r.revenue) > {FLOAT_TOL}")
+
+    return {
+        "inventory_matched": inv_matched,
+        "inventory_differing": inv_differing,
+        "inventory_categories": [(c, n) for c, n in inv_cats],
+        "sales_legacy_only": sales_legacy_only,
+        "sales_corrected_only": sales_corrected_only,
+        "sales_value_diff": sales_diff,
+    }
+
+
 def compare(left: Path, right: Path, label_l: str, label_r: str) -> None:
     con = duckdb.connect()
 

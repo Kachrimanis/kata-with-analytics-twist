@@ -47,7 +47,7 @@ def _render_verdict(profit, crossover):
     if crossover is not None:
         text = (
             f"The Conjured category returned <b>{_as_pct(profit)}</b> per gold invested "
-            f"in September. Deliveries arriving at quality {crossover} or above were profitable."
+            f"in September. Deliveries arriving at quality {crossover} or above were mostly profitable."
         )
     elif profit is not None and profit >= 0:
         text = (
@@ -159,8 +159,8 @@ def render(data):
     )
     if crossover is not None:
         st.markdown(
-            f"**The condition:** accept deliveries at quality **{crossover} or above**. "
-            f"Check individual shipments in the **Check a delivery** tab."
+            f"**The condition:** deliveries at quality **{crossover} or above** "
+            f"were mostly profitable. Check individual shipments in the **Check a delivery** tab."
         )
     else:
         st.markdown("No quality level was consistently profitable in September.")

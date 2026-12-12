@@ -16,24 +16,47 @@ def _mock_kpis_module():
     m.kpi5_quality_buckets = lambda *a, **kw: []
     m.breakeven = lambda *a, **kw: []
     m.lot_detail = lambda *a, **kw: []
+    m.pick_decay_lot = lambda *a, **kw: None
+    m.quality_series = lambda *a, **kw: []
     return m
 
 
-def test_app_starts(monkeypatch):
+def _mock_profile_module():
+    m = types.ModuleType("profile_data")
+    m.run_checks = lambda *a, **kw: []
+    return m
+
+
+def _mock_compare_module():
+    m = types.ModuleType("compare_data")
+    m.compare_summary = lambda *a, **kw: {
+        "inventory_matched": 0,
+        "inventory_differing": 0,
+        "inventory_categories": [],
+        "sales_legacy_only": 0,
+        "sales_corrected_only": 0,
+        "sales_value_diff": 0,
+    }
+    return m
+
+
+def _apply_mocks(monkeypatch):
     monkeypatch.setitem(sys.modules, "kpis", _mock_kpis_module())
+    monkeypatch.setitem(sys.modules, "profile_data", _mock_profile_module())
+    monkeypatch.setitem(sys.modules, "compare_data", _mock_compare_module())
+
+
+def test_app_starts(monkeypatch):
+    _apply_mocks(monkeypatch)
     at = AppTest.from_file(MAIN_PATH, default_timeout=30)
     at.run()
     assert not at.exception, at.exception
 
 
 def test_all_tabs_render(monkeypatch):
-    monkeypatch.setitem(sys.modules, "kpis", _mock_kpis_module())
+    _apply_mocks(monkeypatch)
     at = AppTest.from_file(MAIN_PATH, default_timeout=30)
     at.run()
     assert not at.exception
     # decision tab: empty data triggers the error guard
     assert any("Data not loaded" in e.value for e in at.error)
-    # stub tabs render their titles
-    titles = [t.value for t in at.title]
-    assert "How do the categories compare?" in titles
-    assert "Can we trust the numbers?" in titles

@@ -21,11 +21,13 @@ def _render_chart(lots, quality, crossover):
     if not lots:
         return
 
-    st.caption(
-        "Each dot is one September delivery. "
+    st.markdown(
+        f'<p style="font-size: 0.8rem; opacity: 0.6; margin: 0 0 0.5rem 0;">'
+        f'Each dot is one September delivery. '
         f'<span style="color:{_GREEN};">Green</span> made money, '
         f'<span style="color:{_RED};">red</span> lost money. '
-        "Dashed line marks the selected quality.",
+        f'Dashed line marks the selected quality.</p>',
+        unsafe_allow_html=True,
     )
 
     df = pd.DataFrame(lots)
@@ -89,7 +91,7 @@ def render(data):
     if crossover is not None:
         st.markdown(
             f"Deliveries arriving at quality **{crossover} or above** "
-            f"were profitable in September."
+            f"were mostly profitable in September."
         )
 
     left, right = st.columns([1, 2])
