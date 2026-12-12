@@ -230,3 +230,37 @@ def test_lot_detail(conn):
     assert rows["C1"]["profit_per_gold"] == pytest.approx(0.440, abs=1e-3)
     assert rows["C2"]["initial_quality"] == 25
     assert rows["C2"]["profit_per_gold"] == pytest.approx(-0.600, abs=1e-3)
+
+
+def test_gold_back_per_100():
+    """
+    -0.03 -> 97 (got 97 back per 100 spent)
+     0.50 -> 150
+     0.00 -> 100 (break-even)
+     None -> None
+    """
+    assert kpis.gold_back_per_100(-0.03) == 97
+    assert kpis.gold_back_per_100(0.50) == 150
+    assert kpis.gold_back_per_100(0.00) == 100
+    assert kpis.gold_back_per_100(None) is None
+
+
+def test_quality_floor_split(conn):
+    """
+    floor=40:
+      at_or_above: C1 (quality 45), profit=(36-20-5)/25=0.440
+        1 lot, 1 profitable, gold_back=round(100*(1+0.440))=144
+      below: C2 (quality 25), profit=(10-10-15)/25=-0.600
+        1 lot, 0 profitable, gold_back=round(100*(1+(-0.600)))=40
+    """
+    result = kpis.quality_floor_split(conn, floor=40)
+
+    above = result["at_or_above"]
+    assert above["lots"] == 1
+    assert above["profitable_lots"] == 1
+    assert above["gold_back_per_100"] == 144
+
+    below = result["below"]
+    assert below["lots"] == 1
+    assert below["profitable_lots"] == 0
+    assert below["gold_back_per_100"] == 40

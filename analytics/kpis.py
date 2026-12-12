@@ -300,3 +300,68 @@ def lot_detail(conn, category="Conjured"):
         WHERE i.category = ?
         ORDER BY i.initial_quality
     """, [category])
+
+
+def gold_back_per_100(ratio):
+    """Convert a profit_per_gold ratio to 'gold back per 100 gold spent'.
+
+    Example: -0.03 becomes 97 (you got 97 gold back for every 100 spent).
+    """
+    if ratio is None:
+        return None
+    return round(100 * (1 + ratio))
+
+
+def quality_floor_split(conn, floor=40, category="Conjured"):
+    """Split lots into at-or-above vs below a quality floor.
+
+    Returns {"at_or_above": {...}, "below": {...}} where each side has:
+      lots, profitable_lots, gold_back_per_100.
+    """
+    rows = _rows(conn, """
+        WITH lot_profit AS (
+            SELECT
+                i.item_id,
+                i.initial_quality,
+                (COALESCE(s.revenue, 0)
+                 - COALESCE(s.units_sold, 0) * i.unit_cost
+                 - COALESCE(wo.wo_units, 0) * i.unit_cost)
+                AS profit,
+                i.units_purchased * i.unit_cost AS total_cost
+            FROM items i
+            LEFT JOIN (
+                SELECT item_id, SUM(revenue) AS revenue, SUM(units) AS units_sold
+                FROM sales GROUP BY item_id
+            ) s ON i.item_id = s.item_id
+            LEFT JOIN (
+                SELECT item_id, SUM(units_on_hand) AS wo_units
+                FROM daily_inventory
+                WHERE date = (SELECT MAX(date) FROM daily_inventory)
+                  AND quality = 0 AND units_on_hand > 0
+                GROUP BY item_id
+            ) wo ON i.item_id = wo.item_id
+            WHERE i.category = ?
+        )
+        SELECT
+            CASE WHEN initial_quality >= ? THEN 'at_or_above' ELSE 'below' END AS side,
+            COUNT(*) AS lots,
+            SUM(CASE WHEN profit >= 0 THEN 1 ELSE 0 END) AS profitable_lots,
+            ROUND(SUM(profit) / NULLIF(SUM(total_cost), 0), 3) AS profit_per_gold
+        FROM lot_profit
+        GROUP BY side
+        ORDER BY side
+    """, [category, floor])
+
+    result = {}
+    for r in rows:
+        result[r["side"]] = {
+            "lots": r["lots"],
+            "profitable_lots": r["profitable_lots"],
+            "gold_back_per_100": gold_back_per_100(r["profit_per_gold"]),
+        }
+    for side in ("at_or_above", "below"):
+        if side not in result:
+            result[side] = {
+                "lots": 0, "profitable_lots": 0, "gold_back_per_100": None,
+            }
+    return result
