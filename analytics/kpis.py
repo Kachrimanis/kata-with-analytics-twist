@@ -249,6 +249,30 @@ def breakeven(conn, category="Conjured"):
     """, [category])
 
 
+def pick_decay_lot(conn, category="Conjured"):
+    """Pick a lot with the most days of data for the decay chart."""
+    rows = _rows(conn, """
+        SELECT i.item_id
+        FROM items i
+        JOIN daily_inventory d ON i.item_id = d.item_id
+        WHERE i.category = ?
+        GROUP BY i.item_id
+        ORDER BY COUNT(*) DESC, i.item_id
+        LIMIT 1
+    """, [category])
+    return rows[0]["item_id"] if rows else None
+
+
+def quality_series(conn, item_id):
+    """Daily quality values for one item."""
+    return _rows(conn, """
+        SELECT date, quality
+        FROM daily_inventory
+        WHERE item_id = ?
+        ORDER BY date
+    """, [item_id])
+
+
 def lot_detail(conn, category="Conjured"):
     """Per-lot profit/gold for scatter plots and drill-downs."""
     return _rows(conn, """
