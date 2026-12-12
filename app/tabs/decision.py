@@ -106,8 +106,8 @@ def _render_metrics(c1, c1l, c2, c2l, breakeven_row, crossover):
             ac = breakeven_row.get("actual_unit_cost")
             _metric_card(
                 "Break-even cost",
-                f"{be:.2f} g" if be is not None else "n/a",
-                f"actual cost: {ac:.2f} g" if ac is not None else "",
+                f"{be:.2f} gold" if be is not None else "n/a",
+                f"actual cost: {ac:.2f} gold" if ac is not None else "",
             )
         else:
             _metric_card("Break-even cost", "n/a", "")

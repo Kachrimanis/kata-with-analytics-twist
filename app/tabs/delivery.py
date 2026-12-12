@@ -143,7 +143,7 @@ def render(data):
                 _result_box(
                     f"{n} deliveries arrived at quality {q_min}-{q_max} in September: "
                     f"{n_profit} made money, {n_loss} lost money. "
-                    f"On average, 100 g spent brought back {brought_back} g.",
+                    f"On average, 100 gold spent brought back {brought_back} gold.",
                     bg,
                 )
             elif n > 0:
