@@ -344,10 +344,18 @@ Target: ~400 lines of app code (main + theme + charts + 4 tabs), down from 932.
 5. Create measures.py (tab 3: "The five measures"), delete old kpis.py tab, update tests
 6. Create trust.py (tab 4: "Can we trust the data?"), delete old data_quality.py,
    update tests
-7. Delete old decision.py, clean up leftover code (`_find_crossover`, unused data keys),
-   and extract the shared profit formula in kpis.py (currently duplicated in
-   kpi5_quality_buckets, lot_detail, and quality_floor_split) into one CTE or helper
-   they all use. Tests must still pass with the same numbers.
+7. Convert tabs to pages with `st.navigation(position="top")` so each page has its
+   own URL and a browser refresh stays on the current page. Replace `st.tabs` with
+   `st.Page` callables and `pg.run()`. Where a tab references another tab by name
+   (renew.py line 143 points to trust, measures.py line 225 points to quality,
+   trust.py line 203 points to measures), replace the bold text with `st.page_link`
+   so it becomes a real link. No change in what the pages show.
+8. Delete old tab files (decision.py, data_quality.py, tabs/kpis.py), clean up
+   leftover code (`_find_crossover`, unused data keys), and extract the shared
+   profit formula in analytics/kpis.py (currently duplicated in kpi5_quality_buckets,
+   lot_detail, and quality_floor_split) into one CTE or helper they all use. Fix the
+   "run gmake dashboard" error messages to say the data is missing and to see the
+   README. Tests must still pass with the same numbers.
 
-Tests pass after every commit. Each tab can be checked in the browser before moving
+Tests pass after every commit. Each page can be checked in the browser before moving
 to the next.
