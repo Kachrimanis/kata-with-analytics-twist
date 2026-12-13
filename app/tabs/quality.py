@@ -11,7 +11,7 @@ def render(data):
     conjured_products = data.get("conjured_products", [])
 
     if not lot_detail:
-        st.error("Data not loaded. Run `gmake dashboard` to build the data folders.")
+        st.error("Data folders are missing. See the README for setup instructions.")
         return
 
     import kpis as _kpis

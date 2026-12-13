@@ -62,7 +62,7 @@ def render(data):
         else:
             st.markdown(
                 "No cleaning comparison available. "
-                "Run `gmake dashboard` to build all data folders."
+                "Data folders are missing. See the README for setup instructions."
             )
 
     # --- Section 2: What was wrong with the raw data? ---

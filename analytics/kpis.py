@@ -192,6 +192,42 @@ def kpi4_value_change(conn):
     """)
 
 
+def _lot_profit_cte(where_clause):
+    """SQL WITH clause for per-lot profit.
+
+    Returns CTEs: sold, writeoffs, lot_profit.
+    lot_profit columns: item_id, name, initial_quality, total_cost, profit.
+    Caller appends the outer SELECT.
+    """
+    return f"""
+        WITH sold AS (
+            SELECT item_id, SUM(revenue) AS revenue, SUM(units) AS units_sold
+            FROM sales GROUP BY item_id
+        ),
+        writeoffs AS (
+            SELECT item_id, SUM(units_on_hand) AS wo_units
+            FROM daily_inventory
+            WHERE date = (SELECT MAX(date) FROM daily_inventory)
+              AND quality = 0 AND units_on_hand > 0
+            GROUP BY item_id
+        ),
+        lot_profit AS (
+            SELECT
+                i.item_id,
+                i.name,
+                i.initial_quality,
+                i.units_purchased * i.unit_cost AS total_cost,
+                (COALESCE(s.revenue, 0)
+                 - COALESCE(s.units_sold, 0) * i.unit_cost
+                 - COALESCE(wo.wo_units, 0) * i.unit_cost) AS profit
+            FROM items i
+            LEFT JOIN sold s ON i.item_id = s.item_id
+            LEFT JOIN writeoffs wo ON i.item_id = wo.item_id
+            {where_clause}
+        )
+    """
+
+
 def kpi5_quality_buckets(conn, bucket_size=5, category="Conjured"):
     """KPI 5 (leading): Profit per gold by initial quality bucket.
 
@@ -199,38 +235,16 @@ def kpi5_quality_buckets(conn, bucket_size=5, category="Conjured"):
     day 1 of each lot, before it sells or decays.
     """
     b = int(bucket_size)
-    return _rows(conn, f"""
-        WITH lot_metrics AS (
-            SELECT
-                i.item_id,
-                CAST(FLOOR(i.initial_quality / {b}) * {b} AS INT) AS bucket_low,
-                i.units_purchased * i.unit_cost                    AS total_cost,
-                COALESCE(s.revenue, 0)                             AS revenue,
-                COALESCE(s.units_sold, 0) * i.unit_cost            AS cogs,
-                COALESCE(wo.wo_units, 0) * i.unit_cost             AS writeoff_cost
-            FROM items i
-            LEFT JOIN (
-                SELECT item_id, SUM(revenue) AS revenue, SUM(units) AS units_sold
-                FROM sales GROUP BY item_id
-            ) s ON i.item_id = s.item_id
-            LEFT JOIN (
-                SELECT item_id, SUM(units_on_hand) AS wo_units
-                FROM daily_inventory
-                WHERE date = (SELECT MAX(date) FROM daily_inventory)
-                  AND quality = 0 AND units_on_hand > 0
-                GROUP BY item_id
-            ) wo ON i.item_id = wo.item_id
-            WHERE i.category = ?
-        )
+    cte = _lot_profit_cte("WHERE i.category = ?")
+    return _rows(conn, cte + f"""
         SELECT
-            bucket_low                                                          AS quality_min,
-            bucket_low + {b} - 1                                               AS quality_max,
-            COUNT(*)                                                            AS lots,
-            ROUND((SUM(revenue) - SUM(cogs) - SUM(writeoff_cost))
-                  / NULLIF(SUM(total_cost), 0), 3)                             AS profit_per_gold
-        FROM lot_metrics
-        GROUP BY bucket_low
-        ORDER BY bucket_low
+            CAST(FLOOR(initial_quality / {b}) * {b} AS INT)         AS quality_min,
+            CAST(FLOOR(initial_quality / {b}) * {b} AS INT) + {b} - 1 AS quality_max,
+            COUNT(*)                                                 AS lots,
+            ROUND(SUM(profit) / NULLIF(SUM(total_cost), 0), 3)      AS profit_per_gold
+        FROM lot_profit
+        GROUP BY CAST(FLOOR(initial_quality / {b}) * {b} AS INT)
+        ORDER BY quality_min
     """, [category])
 
 
@@ -275,31 +289,15 @@ def quality_series(conn, item_id):
 
 def lot_detail(conn, category="Conjured"):
     """Per-lot profit/gold for scatter plots and drill-downs."""
-    return _rows(conn, """
+    cte = _lot_profit_cte("WHERE i.category = ?")
+    return _rows(conn, cte + """
         SELECT
-            i.item_id,
-            i.name AS product,
-            i.initial_quality,
-            ROUND(
-                (COALESCE(s.revenue, 0)
-                 - COALESCE(s.units_sold, 0) * i.unit_cost
-                 - COALESCE(wo.wo_units, 0) * i.unit_cost)
-                / NULLIF(i.units_purchased * i.unit_cost, 0),
-            3) AS profit_per_gold
-        FROM items i
-        LEFT JOIN (
-            SELECT item_id, SUM(revenue) AS revenue, SUM(units) AS units_sold
-            FROM sales GROUP BY item_id
-        ) s ON i.item_id = s.item_id
-        LEFT JOIN (
-            SELECT item_id, SUM(units_on_hand) AS wo_units
-            FROM daily_inventory
-            WHERE date = (SELECT MAX(date) FROM daily_inventory)
-              AND quality = 0 AND units_on_hand > 0
-            GROUP BY item_id
-        ) wo ON i.item_id = wo.item_id
-        WHERE i.category = ?
-        ORDER BY i.initial_quality
+            item_id,
+            name AS product,
+            initial_quality,
+            ROUND(profit / NULLIF(total_cost, 0), 3) AS profit_per_gold
+        FROM lot_profit
+        ORDER BY initial_quality
     """, [category])
 
 
@@ -357,30 +355,8 @@ def quality_floor_split(conn, floor=40, category="Conjured", product=None):
         params.append(product)
     params.append(floor)
 
-    rows = _rows(conn, f"""
-        WITH lot_profit AS (
-            SELECT
-                i.item_id,
-                i.initial_quality,
-                (COALESCE(s.revenue, 0)
-                 - COALESCE(s.units_sold, 0) * i.unit_cost
-                 - COALESCE(wo.wo_units, 0) * i.unit_cost)
-                AS profit,
-                i.units_purchased * i.unit_cost AS total_cost
-            FROM items i
-            LEFT JOIN (
-                SELECT item_id, SUM(revenue) AS revenue, SUM(units) AS units_sold
-                FROM sales GROUP BY item_id
-            ) s ON i.item_id = s.item_id
-            LEFT JOIN (
-                SELECT item_id, SUM(units_on_hand) AS wo_units
-                FROM daily_inventory
-                WHERE date = (SELECT MAX(date) FROM daily_inventory)
-                  AND quality = 0 AND units_on_hand > 0
-                GROUP BY item_id
-            ) wo ON i.item_id = wo.item_id
-            WHERE i.category = ? {product_filter}
-        )
+    cte = _lot_profit_cte(f"WHERE i.category = ? {product_filter}")
+    rows = _rows(conn, cte + """
         SELECT
             CASE WHEN initial_quality >= ? THEN 'at_or_above' ELSE 'below' END AS side,
             COUNT(*) AS lots,

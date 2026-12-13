@@ -113,7 +113,7 @@ def _round_days(val):
 
 def render(data):
     if not data.get("kpi1_corrected"):
-        st.error("Data not loaded. Run `gmake dashboard` to build the data folders.")
+        st.error("Data folders are missing. See the README for setup instructions.")
         return
 
     import kpis as _kpis

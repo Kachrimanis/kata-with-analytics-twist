@@ -40,8 +40,6 @@ def _load_all_data():
     data_raw = os.path.join(REPO_ROOT, "data")
     conn_c = _kpis.load_connection(data_c)
     conn_l = _kpis.load_connection(data_l)
-    kpi5 = _kpis.kpi5_quality_buckets(conn_c)
-
     lot_id = _kpis.pick_decay_lot(conn_c)
     decay_chart = None
     if lot_id is not None:
@@ -55,13 +53,6 @@ def _load_all_data():
             "legacy": _kpis.quality_series(conn_l, lot_id),
         }
 
-    # crossover for old tabs (will be removed in later commits)
-    profitable = [
-        b["quality_min"] for b in kpi5
-        if b.get("profit_per_gold") is not None and b["profit_per_gold"] >= 0
-    ]
-    crossover = min(profitable) if profitable else None
-
     return {
         "kpi1_corrected": _kpis.kpi1_gross_profit(conn_c),
         "kpi1_legacy":    _kpis.kpi1_gross_profit(conn_l),
@@ -71,13 +62,9 @@ def _load_all_data():
         "kpi3_legacy":    _kpis.kpi3_days_on_shelf(conn_l),
         "kpi4_corrected": _kpis.kpi4_value_change(conn_c),
         "kpi4_legacy":    _kpis.kpi4_value_change(conn_l),
-        "kpi5":           kpi5,
         "breakeven":      _kpis.breakeven(conn_c),
         "lot_detail":     _kpis.lot_detail(conn_c),
-        "crossover_quality": crossover,
         "profile_violations": _profile.run_checks(Path(data_raw)),
-        "comparison":     _compare.compare_summary(
-                              Path(data_l), Path(data_c)),
         "comparison_a":   _compare.compare_summary(
                               Path(data_cl), Path(data_l))
                           if os.path.isdir(data_cl) else None,

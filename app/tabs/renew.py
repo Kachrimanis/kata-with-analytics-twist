@@ -14,7 +14,7 @@ def render(data):
 
     conj = next((r for r in kpi1 if r["category"] == "Conjured"), None)
     if conj is None:
-        st.error("Data not loaded. Run `gmake dashboard` to build the data folders.")
+        st.error("Data folders are missing. See the README for setup instructions.")
         return
 
     import kpis as _kpis
