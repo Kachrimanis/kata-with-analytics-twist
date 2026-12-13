@@ -340,6 +340,22 @@ def per_100(ratio):
     return round(ratio * 100)
 
 
+def breakeven_savings_per_100(conn, category="Conjured"):
+    """Gold less per 100 needed to break even.
+
+    Returns round((actual - breakeven) / actual * 100) so the result reads
+    'about N gold less per 100'.
+    """
+    rows = breakeven(conn, category)
+    if not rows:
+        return None
+    actual = rows[0]["actual_unit_cost"]
+    be = rows[0]["breakeven_unit_cost"]
+    if actual is None or be is None or actual == 0:
+        return None
+    return round((actual - be) / actual * 100)
+
+
 def quality_floor_split(conn, floor=40, category="Conjured", product=None):
     """Split lots into at-or-above vs below a quality floor.
 

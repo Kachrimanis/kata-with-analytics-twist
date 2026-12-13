@@ -254,6 +254,14 @@ def test_per_100():
     assert kpis.per_100(None) is None
 
 
+def test_breakeven_savings_per_100(conn):
+    """
+    breakeven=4.60, actual=5.00
+    savings = (5.00-4.60)/5.00 * 100 = 8
+    """
+    assert kpis.breakeven_savings_per_100(conn) == 8
+
+
 def test_quality_floor_split(conn):
     """
     floor=40:
