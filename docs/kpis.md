@@ -58,15 +58,15 @@ Aged Brie is the reference: zero obsolescence, zero excess, 100% sell-through.
 
 ---
 
-### KPI 3: Days of sellable inventory per unit sold
+### KPI 3: Days of stock per sale
 
 **Formula:** `SUM(units_on_hand WHERE quality > 0, across all days) / units_sold`
 
 Analogous to days sales of inventory. Higher means stock sits longer before selling or expiring.
 
-**Direction note:** For Aged Brie, more days on the shelf means more value gained (quality improves while waiting). For all other categories, more days means more value lost.
+**Direction note:** For Aged Brie, more days of stock per sale means more value gained (quality improves while waiting). For all other categories, more days means more value lost.
 
-**Why it matters for Conjured:** Items that decay 2x faster per day lose more per day on the shelf. If Conjured sits as long as Normal, its price erodes twice as fast.
+**Why it matters for Conjured:** Items that decay 2x faster per day lose more value per day of stock carried. If Conjured sits as long as Normal, its price erodes twice as fast.
 
 | Category | Corrected | Legacy |
 |---|---|---|

@@ -209,8 +209,8 @@ close to zero everywhere (said in the text). Horizontal bar, x = unsellable per
 100 gold invested. No break-even line.
 Title: "Conjured had the most dead stock, Aged Brie had none."
 
-**Section 3: "Days on the shelf"** (KPI 3, lagging)
-Horizontal bar, x = days per unit sold. Text notes that for Aged Brie and
+**Section 3: "Days of stock per sale"** (KPI 3, lagging)
+Horizontal bar, x = days of stock per sale. Text notes that for Aged Brie and
 Backstage Pass more days can mean more value gained; for Conjured and Normal
 more days means more value lost.
 Title: "Normal stock sat the longest, Aged Brie the shortest."
@@ -232,26 +232,66 @@ threshold would not apply. Points to the "What quality to ask for?" tab.
 
 ## Tab 4: "Can we trust the data?"
 
-The cleaning check and old engine bug, so the interviewer can see how the data
-was validated.
+Four numbered sections, each title a question, same layout style as the measures
+tab (numbered headings, bold chart titles above charts, no st.success/info/error).
 
-**Section 1 (open by default):** "Cleaning check"
-`st.container(border=True)` with the real comparison: after cleaning, N rows match
-the old engine data exactly, M differ, all on Sep 18. This replaces the wrong green
-box that said "the only differences are in Conjured (0 rows)".
+### Section 1: "Did the cleaning work?"
 
-**Section 2 (open by default):** "The old inventory system"
-Decay chart: one Conjured lot, corrected (gold line) vs old engine (grey line).
-Title: "The old inventory system applied 1x decay instead of 2x."
-Item name comes from the data (not hardcoded as "mana cake").
-Below it: table of gold back per 100 per category, old engine vs corrected,
-showing only Conjured changed. Use `st.dataframe` with 4 rows (no Legendary).
+A `st.container(border=True)` (plain border, no green - green means profit) with
+bold headline and two lines:
 
-**Section 3 (collapsed):** "Cleaning rules"
-The issue table, in an expander. Leave Sulfuras out of the charts.
+- **5,800 rows match exactly.** The cleaned data and the original simulation agree
+  on every recoverable row.
+- **200 rows are only in the simulation:** all on Sep 18. That day was a full-day
+  outage in the raw feed. Recovering those rows would mean guessing inventory
+  snapshots, so they were left out.
 
-**Section 4 (collapsed):** "Engine differences in detail"
-The comparison B table (inventory rows, lost/gained sales).
+Numbers come from `compare_summary(data_cleaned, data_legacy_clean)` - a new
+comparison A added to the data dict in `main.py` (key `comparison_a`). The app
+does not compute any numbers itself.
+
+### Section 2: "What was wrong with the raw data?"
+
+The table of issues and how each was fixed. Same data as today's profile
+violations + `_ISSUE_MAP`. Rendered with `st.dataframe(hide_index=True)` with
+height set to show all rows (no inner scrollbar). Three columns: Issue, Rows,
+Fix. Columns not stretched to full width.
+
+### Section 3: "What did the old inventory system get wrong?"
+
+`st.columns([1, 2])`:
+
+**Left:** Decay chart of one Conjured lot (from `pick_decay_lot`: item name taken
+from data, currently Conjured Healing Draught). Two lines: corrected in gold, old
+engine in grey. Title: **"The old system applied 1x decay instead of 2x"**.
+
+**Right:** Small table with four categories (no Legendary), three columns:
+Category, Old system, Corrected, all in gold back per 100. Only Conjured changes
+(150 vs 97), the other three stay the same (Aged Brie 185, Backstage Pass 105,
+Normal 66). Title: **"Only Conjured numbers changed"**. Rendered with
+`st.dataframe(hide_index=True)`, no `use_container_width` so it does not stretch.
+
+### Section 4: "Why do some measures look better for Conjured after the fix?"
+
+Text only, no chart. Two sentences:
+
+With the correct 2x decay, more units hit quality zero before selling (764 unsold
+units vs 459 under the old engine), so they never enter the "value lost" or "days
+on shelf" calculations: those measures only count units that sold. The worst stock
+disappears from those measures and shows up as unsellable stock instead.
+
+Two numbers called out in the text: value lost since arrival goes from -47 to -32
+per 100, days of stock per sale go from 19 to 24. From KPI3/KPI4 legacy vs corrected,
+already in the data dict.
+
+### Data and build changes
+
+- `main.py` adds `comparison_a` to the data dict:
+  `compare_summary(Path(data_cleaned), Path(data_legacy_clean))`
+- `main.py` loads `data_cleaned` path alongside the other two.
+- Makefile `dashboard` target adds:
+  `@if [ ! -d data_cleaned ]; then $(MAKE) data-cleaned; fi`
+  so a fresh clone builds all three folders with one command.
 
 ---
 
