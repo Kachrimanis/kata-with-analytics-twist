@@ -70,7 +70,7 @@ Green and red mean profit and loss only. The old engine line is grey.
 | app/tabs/simulator.py | Empty, nothing uses it |
 | app/tabs/kpis.py | Merged into the third tab |
 | app/tabs/decision.py | Replaced by renew.py |
-| app/tabs/delivery.py | Replaced by check_delivery.py |
+| app/tabs/delivery.py | Replaced by quality.py |
 | app/tabs/data_quality.py | Replaced by trust.py |
 | `_find_crossover` in main.py | Replaced by fixed QUALITY_FLOOR |
 
@@ -127,24 +127,52 @@ lots. See the 'How we checked the numbers' tab for how the data was checked."
 
 ---
 
-## Tab 2: "Check a new delivery"
+## Tab 2: "What quality to ask for?"
 
-Answers the same question as the memo: "at this quality or above, what happened?"
+The tab answers: which minimum quality should Allison ask the supplier for?
+All 65 conjured lots were purchased Aug 29 - Sep 1 and sold during September.
+quality_floor_split mixes in the good lots at or above the floor, so at floor=30
+the result includes the profitable 40-50 lots and looks better than it is.
+For one delivery the rule is simple: 40 or higher, accept it.
+But the real value of this tab is showing what minimum to negotiate now and at the
+month-end review.
 
-**Top:** `st.number_input` for the arriving quality, default 40, range 1-50.
+The pattern holds for both products at different prices (Mana Cake at 9 gold,
+Healing Draught at 12 gold), so it is about quality, not about which product.
+The tab shows the per-product split to make that argument.
 
-**Result:** `st.container(border=True)` showing output of quality_floor_split with
-the user's input as floor. Three numbers: lots, profitable lots, gold back per 100.
-Green container if >= 100 (st.success), red if < 100 (st.error).
+### KPI change
 
-**Chart:** scatter plot of all Conjured lots, x = initial_quality, y = gold back
-per 100 (converted by gold_back_per_100). Vertical dashed line at the user's chosen
-quality. Horizontal line at 100 (break-even).
+`quality_floor_split` gets an optional `product` parameter (default None = all).
+When set, filters by `i.name = product`. Test: fixture item C1 (ConjHigh, q=45)
+filtered by product='ConjHigh' returns 1 lot at_or_above, 0 below.
 
-Overlapping dots: no jitter. Use `mark_circle(opacity=0.6, size=50)` so stacked dots
-are visible through transparency. Dots stay at their real quality value.
+### Layout
 
-X axis starts at the minimum Conjured initial_quality in the data, not hardcoded.
+**Top:** short text explaining the tab, no sentence about September deliveries.
+
+**Number input** for the minimum quality, default 40, range 1-50.
+
+**Two cards** next to the input, from quality_floor_split with the chosen floor:
+at-or-above and below. Same card style as tab 1 (st.metric with border=True).
+Green border color if gold_back >= 100, red if below. Shows gold back per 100
+and "X of Y lots made money". No st.success/st.info/st.error.
+
+**Small table or chart** with the same split per product (Mana Cake and Healing
+Draught), so Allison sees the 40 holds for both.
+
+**Scatter chart** of every conjured lot: x = initial quality on arrival,
+y = gold back per 100 for that lot. Green dots made money, red lost.
+Horizontal dashed line at 100 (break-even), vertical dashed line at the chosen
+minimum quality. X axis shows the full range with padding on both sides so dots
+at the edges are not cut off.
+
+Reuse the shared chart code from renew.py (the _bar_chart and break-even line
+pattern move to a shared place both tabs import).
+
+Chart title as bold markdown text above the chart, not inside altair.
+Tooltips use plain words Allison understands, no code names.
+No "deliveries arriving at quality 40 or above were mostly profitable" sentence.
 
 ---
 
@@ -195,7 +223,7 @@ app/
   tabs/
     __init__.py         0
     renew.py            ~80 lines   (tab 1: verdict, metrics, two charts)
-    check_delivery.py   ~70 lines   (tab 2: input, result, scatter)
+    quality.py          ~90 lines   (tab 2: "What quality to ask for?")
     trust.py            ~90 lines   (tab 3: cleaning check, decay, tables)
   tests/
     __init__.py         0
@@ -217,7 +245,9 @@ Target: ~360 lines of app code (main + theme + 3 tabs), down from 932.
 1. Add `gold_back_per_100` and `quality_floor_split` to kpis.py + tests
 2. Delete simulator.py (empty file, nothing imports it)
 3. Create app/theme.py, rewrite main.py and create renew.py (tab 1), update tests
-4. Create check_delivery.py (tab 2), delete old delivery.py, update tests
+4. Add optional `product` parameter to `quality_floor_split` + test,
+   create quality.py (tab 2: "What quality to ask for?"), delete old delivery.py,
+   update tests
 5. Create trust.py (tab 3), delete old data_quality.py and kpis.py tab, update tests
 6. Delete old decision.py, clean up leftover code (`_find_crossover`, unused data keys),
    and extract the shared profit formula in kpis.py (currently duplicated in
