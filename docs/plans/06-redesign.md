@@ -9,8 +9,9 @@ is custom HTML/CSS the author would struggle to explain. simulator.py is empty.
 
 ## Goal
 
-Three tabs that tell one story, in the unit the memo uses: gold back per 100 spent.
+Four tabs that tell one story, in the unit the memo uses: gold back per 100 spent.
 Much less code, all native Streamlit, every number from kpis.py.
+Each tab answers one question.
 
 ---
 
@@ -176,9 +177,35 @@ No "deliveries arriving at quality 40 or above were mostly profitable" sentence.
 
 ---
 
-## Tab 3: "How we checked the numbers"
+## Tab 3: "The five measures"
 
-Can scroll, but sections open and close with `st.expander`.
+An interviewer will look for the KPIs, so they get their own tab instead of being
+hidden in a section. One section per measure, numbered.
+
+**Section 1:** "1. Gross profit per gold invested" (KPI 1)
+Gold back per 100 by category, corrected only. Bar chart or table.
+
+**Section 2:** "2. Unsellable stock" (KPI 2)
+Obsolescence and excess per gold by category.
+
+**Section 3:** "3. Days on shelf per unit sold" (KPI 3)
+Days per unit sold by category.
+
+**Section 4:** "4. Value gained or lost" (KPI 4)
+Value change per gold by category.
+
+**Section 5:** "5. Profit by arrival quality" (KPI 5)
+Quality buckets for Conjured, the leading indicator.
+
+Plain words throughout: no "kpi", "obsolescence", "engine", "bucket" in titles
+or labels. Each section is an `st.expander`, all open by default.
+
+---
+
+## Tab 4: "Can we trust the data?"
+
+The cleaning check and old engine bug, so the interviewer can see how the data
+was validated.
 
 **Section 1 (open by default):** "Cleaning check"
 `st.container(border=True)` with the real comparison: after cleaning, N rows match
@@ -198,19 +225,15 @@ The issue table, in an expander. Leave Sulfuras out of the charts.
 **Section 4 (collapsed):** "Engine differences in detail"
 The comparison B table (inventory rows, lost/gained sales).
 
-**Section 5 (collapsed):** "All measures side by side"
-Tables for KPI 2, 3, 4 (corrected only), no charts. Plain words: unsellable stock,
-days on shelf, value gained or lost. No "kpi", "obsolescence", "engine", "bucket".
-
 ---
 
 ## Data folders
 
 The app needs four folders: `data/` (raw, checked in), `data_corrected/`,
-`data_legacy_clean/`, and `data_cleaned/` (for the cleaning check in tab 3).
+`data_legacy_clean/`, and `data_cleaned/` (for the cleaning check in tab 4).
 Currently `gmake dashboard` only builds `data_corrected/` and `data_legacy_clean/`
 if missing. Add `data_cleaned/` to the dashboard target in the trust tab commit
-(commit 5), so a fresh clone gets a working app with one command.
+(commit 6), so a fresh clone gets a working app with one command.
 
 ---
 
@@ -220,14 +243,16 @@ if missing. Add `data_cleaned/` to the dashboard target in the trust tab commit
 app/
   main.py              ~60 lines   (config, load data, tabs)
   theme.py             ~10 lines   (QUALITY_FLOOR, COLORS)
+  charts.py            ~80 lines   (shared bar_chart, breakeven lines)
   tabs/
     __init__.py         0
-    renew.py            ~80 lines   (tab 1: verdict, metrics, two charts)
+    renew.py            ~80 lines   (tab 1: "Should we renew?")
     quality.py          ~90 lines   (tab 2: "What quality to ask for?")
-    trust.py            ~90 lines   (tab 3: cleaning check, decay, tables)
+    measures.py         ~80 lines   (tab 3: "The five measures")
+    trust.py            ~70 lines   (tab 4: "Can we trust the data?")
   tests/
     __init__.py         0
-    test_app.py         ~50 lines   (3 smoke tests, one per tab)
+    test_app.py         ~50 lines   (smoke tests, one per tab)
 analytics/
   kpis.py              ~330 lines  (existing + gold_back_per_100 + quality_floor_split)
   tests/
@@ -236,7 +261,7 @@ analytics/
   config.toml          keep as is
 ```
 
-Target: ~360 lines of app code (main + theme + 3 tabs), down from 932.
+Target: ~400 lines of app code (main + theme + charts + 4 tabs), down from 932.
 
 ---
 
@@ -248,8 +273,10 @@ Target: ~360 lines of app code (main + theme + 3 tabs), down from 932.
 4. Add optional `product` parameter to `quality_floor_split` + test,
    create quality.py (tab 2: "What quality to ask for?"), delete old delivery.py,
    update tests
-5. Create trust.py (tab 3), delete old data_quality.py and kpis.py tab, update tests
-6. Delete old decision.py, clean up leftover code (`_find_crossover`, unused data keys),
+5. Create measures.py (tab 3: "The five measures"), delete old kpis.py tab, update tests
+6. Create trust.py (tab 4: "Can we trust the data?"), delete old data_quality.py,
+   update tests
+7. Delete old decision.py, clean up leftover code (`_find_crossover`, unused data keys),
    and extract the shared profit formula in kpis.py (currently duplicated in
    kpi5_quality_buckets, lot_detail, and quality_floor_split) into one CTE or helper
    they all use. Tests must still pass with the same numbers.
