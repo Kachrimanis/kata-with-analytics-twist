@@ -228,8 +228,10 @@ def test_lot_detail(conn):
     rows = {r["item_id"]: r for r in kpis.lot_detail(conn)}
     assert rows["C1"]["initial_quality"] == 45
     assert rows["C1"]["profit_per_gold"] == pytest.approx(0.440, abs=1e-3)
+    assert rows["C1"]["product"] == "ConjHigh"
     assert rows["C2"]["initial_quality"] == 25
     assert rows["C2"]["profit_per_gold"] == pytest.approx(-0.600, abs=1e-3)
+    assert rows["C2"]["product"] == "ConjLow"
 
 
 def test_gold_back_per_100():
@@ -271,3 +273,21 @@ def test_quality_floor_split(conn):
     assert below["lots"] == 1
     assert below["profitable_lots"] == 0
     assert below["gold_back_per_100"] == 40
+
+
+def test_quality_floor_split_by_product(conn):
+    """
+    product='ConjHigh' (C1, quality 45): only 1 lot, above floor 40.
+      at_or_above: 1 lot, 1 profitable, gold_back=144
+      below: 0 lots (empty side)
+    """
+    result = kpis.quality_floor_split(conn, floor=40, product="ConjHigh")
+
+    above = result["at_or_above"]
+    assert above["lots"] == 1
+    assert above["profitable_lots"] == 1
+    assert above["gold_back_per_100"] == 144
+
+    below = result["below"]
+    assert below["lots"] == 0
+    assert below["gold_back_per_100"] is None

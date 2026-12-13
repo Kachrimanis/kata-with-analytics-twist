@@ -278,6 +278,7 @@ def lot_detail(conn, category="Conjured"):
     return _rows(conn, """
         SELECT
             i.item_id,
+            i.name AS product,
             i.initial_quality,
             ROUND(
                 (COALESCE(s.revenue, 0)
@@ -302,6 +303,15 @@ def lot_detail(conn, category="Conjured"):
     """, [category])
 
 
+def conjured_products(conn):
+    """Distinct product names within the Conjured category."""
+    rows = _rows(conn, """
+        SELECT DISTINCT name FROM items
+        WHERE category = 'Conjured' ORDER BY name
+    """)
+    return [r["name"] for r in rows]
+
+
 def gold_back_per_100(ratio):
     """Convert a profit_per_gold ratio to 'gold back per 100 gold spent'.
 
@@ -319,13 +329,22 @@ def per_100(ratio):
     return round(ratio * 100)
 
 
-def quality_floor_split(conn, floor=40, category="Conjured"):
+def quality_floor_split(conn, floor=40, category="Conjured", product=None):
     """Split lots into at-or-above vs below a quality floor.
 
     Returns {"at_or_above": {...}, "below": {...}} where each side has:
       lots, profitable_lots, gold_back_per_100.
+
+    If product is given, filters by item name within the category.
     """
-    rows = _rows(conn, """
+    params = [category]
+    product_filter = ""
+    if product is not None:
+        product_filter = "AND i.name = ?"
+        params.append(product)
+    params.append(floor)
+
+    rows = _rows(conn, f"""
         WITH lot_profit AS (
             SELECT
                 i.item_id,
@@ -347,7 +366,7 @@ def quality_floor_split(conn, floor=40, category="Conjured"):
                   AND quality = 0 AND units_on_hand > 0
                 GROUP BY item_id
             ) wo ON i.item_id = wo.item_id
-            WHERE i.category = ?
+            WHERE i.category = ? {product_filter}
         )
         SELECT
             CASE WHEN initial_quality >= ? THEN 'at_or_above' ELSE 'below' END AS side,
@@ -357,7 +376,7 @@ def quality_floor_split(conn, floor=40, category="Conjured"):
         FROM lot_profit
         GROUP BY side
         ORDER BY side
-    """, [category, floor])
+    """, params)
 
     result = {}
     for r in rows:

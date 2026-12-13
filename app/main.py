@@ -18,7 +18,7 @@ if _app_dir not in sys.path:
     sys.path.insert(0, _app_dir)
 
 from theme import QUALITY_FLOOR
-from tabs import renew, delivery, kpis as kpis_tab, data_quality
+from tabs import renew, quality, kpis as kpis_tab, data_quality
 
 st.set_page_config(
     page_title="The Gilded Rose Ledger",
@@ -34,7 +34,7 @@ st.title("The Gilded Rose Ledger", icon=":material/menu_book:")
 
 _TABS = [
     ("Should we renew?",              renew),
-    ("Check a delivery",              delivery),
+    ("What quality to ask for?",      quality),
     ("How do the categories compare?", kpis_tab),
     ("Can we trust the numbers?",     data_quality),
 ]
@@ -84,10 +84,20 @@ def _load_all_data():
         "decay_chart":    decay_chart,
         "floor_split":    _kpis.quality_floor_split(
                               conn_c, floor=QUALITY_FLOOR),
+        "conjured_products": _kpis.conjured_products(conn_c),
     }
 
 
+@st.cache_data
+def _floor_split(floor, product=None):
+    data_c = os.path.join(REPO_ROOT, "data_corrected")
+    conn = _kpis.load_connection(data_c)
+    return _kpis.quality_floor_split(conn, floor=floor, product=product)
+
+
 data = _load_all_data()
+data["floor_split_fn"] = _floor_split
+data["floor_split_product_fn"] = lambda floor, product: _floor_split(floor, product)
 
 for tab, (label, mod) in zip(st.tabs([label for label, _ in _TABS]), _TABS):
     with tab:

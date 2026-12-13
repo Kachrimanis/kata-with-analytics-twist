@@ -24,6 +24,7 @@ def _mock_kpis_module():
         "at_or_above": {"lots": 0, "profitable_lots": 0, "gold_back_per_100": None},
         "below": {"lots": 0, "profitable_lots": 0, "gold_back_per_100": None},
     }
+    m.conjured_products = lambda *a, **kw: []
     return m
 
 
