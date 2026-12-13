@@ -55,3 +55,62 @@ gr:BackstagePass a gr:ItemType ;
 gr:ConjuredItem a gr:ItemType ;
     rdfs:label "Conjured Item" ;
     rdfs:comment "Degrades in quality twice as fast as normal items" .
+
+# -- Classes for analytics data ----------------------------------------------
+
+gr:Sale a rdfs:Class ;
+    rdfs:label "Sale" .
+
+gr:DailySnapshot a rdfs:Class ;
+    rdfs:label "Daily Snapshot" ;
+    rdfs:comment "One row of daily_inventory: item state on a given date" .
+
+# -- Properties for items (analytics) ----------------------------------------
+
+gr:itemId a rdf:Property ;
+    rdfs:domain gr:Item ;
+    rdfs:range xsd:string .
+
+gr:category a rdf:Property ;
+    rdfs:domain gr:Item ;
+    rdfs:range xsd:string .
+
+gr:unitsPurchased a rdf:Property ;
+    rdfs:domain gr:Item ;
+    rdfs:range xsd:integer .
+
+gr:unitCost a rdf:Property ;
+    rdfs:domain gr:Item ;
+    rdfs:range xsd:decimal .
+
+# -- Properties for sales ----------------------------------------------------
+
+gr:saleItem a rdf:Property ;
+    rdfs:domain gr:Sale ;
+    rdfs:range gr:Item .
+
+gr:units a rdf:Property ;
+    rdfs:domain gr:Sale ;
+    rdfs:range xsd:integer .
+
+gr:revenue a rdf:Property ;
+    rdfs:domain gr:Sale ;
+    rdfs:range xsd:decimal .
+
+# -- Properties for daily snapshots ------------------------------------------
+
+gr:snapshotItem a rdf:Property ;
+    rdfs:domain gr:DailySnapshot ;
+    rdfs:range gr:Item .
+
+gr:snapshotDate a rdf:Property ;
+    rdfs:domain gr:DailySnapshot ;
+    rdfs:range xsd:date .
+
+gr:snapshotQuality a rdf:Property ;
+    rdfs:domain gr:DailySnapshot ;
+    rdfs:range xsd:integer .
+
+gr:unitsOnHand a rdf:Property ;
+    rdfs:domain gr:DailySnapshot ;
+    rdfs:range xsd:integer .
