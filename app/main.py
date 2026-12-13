@@ -18,7 +18,7 @@ if _app_dir not in sys.path:
     sys.path.insert(0, _app_dir)
 
 from theme import QUALITY_FLOOR
-from tabs import renew, quality, measures, data_quality
+from tabs import renew, quality, measures, trust
 
 st.set_page_config(
     page_title="The Gilded Rose Ledger",
@@ -36,7 +36,7 @@ _TABS = [
     ("Should we renew?",              renew),
     ("What quality to ask for?",      quality),
     ("The five measures",              measures),
-    ("Can we trust the numbers?",     data_quality),
+    ("Can we trust the data?",         trust),
 ]
 
 
@@ -44,6 +44,7 @@ _TABS = [
 def _load_all_data():
     data_c = os.path.join(REPO_ROOT, "data_corrected")
     data_l = os.path.join(REPO_ROOT, "data_legacy_clean")
+    data_cl = os.path.join(REPO_ROOT, "data_cleaned")
     data_raw = os.path.join(REPO_ROOT, "data")
     conn_c = _kpis.load_connection(data_c)
     conn_l = _kpis.load_connection(data_l)
@@ -52,8 +53,12 @@ def _load_all_data():
     lot_id = _kpis.pick_decay_lot(conn_c)
     decay_chart = None
     if lot_id is not None:
+        name_row = conn_c.execute(
+            "SELECT name FROM items WHERE item_id = ?", [lot_id]
+        ).fetchone()
         decay_chart = {
             "item_id": lot_id,
+            "item_name": name_row[0] if name_row else lot_id,
             "corrected": _kpis.quality_series(conn_c, lot_id),
             "legacy": _kpis.quality_series(conn_l, lot_id),
         }
@@ -81,7 +86,12 @@ def _load_all_data():
         "profile_violations": _profile.run_checks(Path(data_raw)),
         "comparison":     _compare.compare_summary(
                               Path(data_l), Path(data_c)),
+        "comparison_a":   _compare.compare_summary(
+                              Path(data_cl), Path(data_l))
+                          if os.path.isdir(data_cl) else None,
         "decay_chart":    decay_chart,
+        "dead_stock_legacy":    _kpis.dead_stock_units(conn_l),
+        "dead_stock_corrected": _kpis.dead_stock_units(conn_c),
         "floor_split":    _kpis.quality_floor_split(
                               conn_c, floor=QUALITY_FLOOR),
         "conjured_products": _kpis.conjured_products(conn_c),

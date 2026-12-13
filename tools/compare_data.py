@@ -167,10 +167,27 @@ def compare_summary(left: Path, right: Path) -> dict:
         f" OR ABS(l.unit_price - r.unit_price) > {FLOAT_TOL}"
         f" OR ABS(l.revenue - r.revenue) > {FLOAT_TOL}")
 
+    inv_left_only = _n(con,
+        f"SELECT COUNT(*) FROM l_daily_inventory l"
+        f" LEFT JOIN r_daily_inventory r ON {join_on} WHERE r.item_id IS NULL")
+    inv_right_only = _n(con,
+        f"SELECT COUNT(*) FROM r_daily_inventory r"
+        f" LEFT JOIN l_daily_inventory l ON {join_on} WHERE l.item_id IS NULL")
+    right_dates = []
+    if inv_right_only > 0:
+        right_dates = [str(d[0]) for d in con.execute(
+            f"SELECT DISTINCT r.date FROM r_daily_inventory r"
+            f" LEFT JOIN l_daily_inventory l ON {join_on}"
+            f" WHERE l.item_id IS NULL ORDER BY r.date"
+        ).fetchall()]
+
     return {
         "inventory_matched": inv_matched,
         "inventory_differing": inv_differing,
         "inventory_categories": [(c, n) for c, n in inv_cats],
+        "inventory_left_only": inv_left_only,
+        "inventory_right_only": inv_right_only,
+        "inventory_right_only_dates": right_dates,
         "sales_legacy_only": sales_legacy_only,
         "sales_corrected_only": sales_corrected_only,
         "sales_value_diff": sales_diff,

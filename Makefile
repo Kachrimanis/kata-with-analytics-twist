@@ -41,6 +41,7 @@ kpis: $(VENV) ## compute KPIs for data_corrected and data_legacy_clean
 dashboard: $(VENV) ## start the Streamlit dashboard (builds data folders if missing)
 	@if [ ! -d data_corrected ]; then $(MAKE) data; fi
 	@if [ ! -d data_legacy_clean ]; then $(MAKE) data-legacy; fi
+	@if [ ! -d data_cleaned ]; then $(MAKE) data-cleaned; fi
 	streamlit run app/main.py
 
 data-legacy: $(VENV) ## regenerate data_legacy_clean/ using the original engine at f8ffbca

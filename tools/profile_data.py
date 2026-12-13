@@ -15,6 +15,72 @@ import duckdb
 CANONICAL_CATEGORIES = ("Normal", "Aged Brie", "Legendary", "Backstage Pass", "Conjured")
 EXAMPLE_MAX = 90  # truncate long example strings in the table
 
+# Plain-English description and cleaning action for each rule.
+# Used by the dashboard (trust tab) to show the issues table.
+RULE_INFO = {
+    "items: no duplicate item_id":
+        ("Duplicate items in the catalog", "Removed duplicates"),
+    "items: category is canonical":
+        ("Misspelled category names", "Corrected spelling"),
+    "items: units_purchased >= 1":
+        ("Items with zero or negative units purchased", "Flagged for review"),
+    "items: initial_quality in [0,50] for non-Legendary":
+        ("Quality above 50 on non-Legendary items", "Recovered from the unit price"),
+    "items: initial_quality = 80 for Legendary":
+        ("Legendary item quality was not 80", "Set to 80"),
+    "items: base_price > 0":
+        ("Items with zero or negative base price", "Flagged for review"),
+    "items: unit_cost > 0":
+        ("Items with zero or negative unit cost", "Flagged for review"),
+    "items: unit_cost < base_price":
+        ("Unit cost higher than base price", "Flagged for review"),
+    "inv: no duplicate (item_id, date)":
+        ("Duplicate daily inventory rows", "Removed duplicates"),
+    "inv: item_id exists in items":
+        ("Inventory rows for unknown items", "Removed orphan rows"),
+    "inv: each item appears on every date present in the file":
+        ("Items missing on some dates", "No action needed"),
+    "inv: no gap in date sequence":
+        ("Missing dates in the feed (18 September outage)",
+         "Left out: recovery would mean guessing"),
+    "inv: quality in [0,50] for non-Legendary":
+        ("Daily quality above 50 on non-Legendary items",
+         "Recovered from the unit price"),
+    "inv: quality = 80 for Legendary":
+        ("Legendary daily quality was not 80", "Set to 80"),
+    "inv: quality is not null":
+        ("Missing quality values", "Recovered from the unit price"),
+    "inv: sell_in is not null":
+        ("Missing sell-in values", "Recovered from previous day"),
+    "inv: unit_price is not null":
+        ("Missing unit prices", "Recalculated from quality and base price"),
+    "inv: units_on_hand >= 0":
+        ("Negative stock counts",
+         "Recalculated from previous day minus sales"),
+    "inv: unit_price = round(base_price*quality/50,2) for non-Legendary":
+        ("Unit price does not match quality formula",
+         "Quality was wrong, recovered from the price"),
+    "inv: unit_price = base_price for Legendary":
+        ("Legendary price does not match base price", "Set to base price"),
+    "inv: category is canonical":
+        ("Misspelled category in daily inventory",
+         "Corrected from items table"),
+    "inv: quality=0 items have no sales that day":
+        ("Sales recorded on days when quality was zero",
+         "Flagged for review"),
+    "inv: units_on_hand = prev_day_on_hand - units_sold (consecutive days only)":
+        ("Stock count does not match previous day minus sales",
+         "Resolved by fixing duplicates and negative stock"),
+    "sales: no duplicate sale_id":
+        ("Duplicate sale row", "Removed duplicate"),
+    "sales: item_id exists in items":
+        ("Sales for unknown items", "Removed orphan rows"),
+    "sales: units >= 1":
+        ("Sales with zero or negative units", "Flagged for review"),
+    "sales: revenue = round(units * unit_price, 2)":
+        ("Revenue does not match units times price", "Recalculated"),
+}
+
 
 def run_checks(folder: Path) -> list[tuple[str, int, str]]:
     """Run all checks. Return list of (rule_name, violation_count, example)."""

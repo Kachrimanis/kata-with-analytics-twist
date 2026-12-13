@@ -303,6 +303,19 @@ def lot_detail(conn, category="Conjured"):
     """, [category])
 
 
+def dead_stock_units(conn, category="Conjured"):
+    """Count of unsold units at quality 0 on the last day."""
+    rows = _rows(conn, """
+        SELECT COALESCE(SUM(d.units_on_hand), 0) AS units
+        FROM daily_inventory d
+        JOIN items i ON d.item_id = i.item_id
+        WHERE i.category = ?
+          AND d.date = (SELECT MAX(date) FROM daily_inventory)
+          AND d.quality = 0 AND d.units_on_hand > 0
+    """, [category])
+    return rows[0]["units"] if rows else 0
+
+
 def conjured_products(conn):
     """Distinct product names within the Conjured category."""
     rows = _rows(conn, """

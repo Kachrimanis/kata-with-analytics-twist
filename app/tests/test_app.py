@@ -25,12 +25,14 @@ def _mock_kpis_module():
         "below": {"lots": 0, "profitable_lots": 0, "gold_back_per_100": None},
     }
     m.conjured_products = lambda *a, **kw: []
+    m.dead_stock_units = lambda *a, **kw: 0
     return m
 
 
 def _mock_profile_module():
     m = types.ModuleType("profile_data")
     m.run_checks = lambda *a, **kw: []
+    m.RULE_INFO = {}
     return m
 
 
@@ -40,6 +42,9 @@ def _mock_compare_module():
         "inventory_matched": 0,
         "inventory_differing": 0,
         "inventory_categories": [],
+        "inventory_left_only": 0,
+        "inventory_right_only": 0,
+        "inventory_right_only_dates": [],
         "sales_legacy_only": 0,
         "sales_corrected_only": 0,
         "sales_value_diff": 0,

@@ -132,7 +132,7 @@ def render(data):
     st.caption(
         f"Sulfuras is left out of the charts: it never loses quality and almost "
         f"never sells. Its numbers: {gb(sulf_k1['profit_per_gold'])} gold back "
-        f"per 100, {sulf_days} days on the shelf, "
+        f"per 100, {sulf_days} days of stock per sale, "
         f"no value change. Conjured is shown in gold, the other categories in grey."
     )
 
@@ -173,12 +173,12 @@ def render(data):
             tooltip_value_title="Unsellable per 100",
         )
 
-    # --- Section 3: Days on the shelf ---
-    st.markdown("### 3. Days on the shelf")
+    # --- Section 3: Days of stock per sale ---
+    st.markdown("### 3. Days of stock per sale")
     left, right = st.columns([1, 2])
     with left:
         st.markdown(
-            "How many days each unit sat in inventory before selling. "
+            "For every unit sold, how many days of stock we carried. "
             "For Aged Brie and Backstage Pass, more days can mean more value "
             "gained (quality improves with age or as the concert approaches). "
             "For Conjured and Normal, more days means more value lost."
@@ -188,9 +188,9 @@ def render(data):
         df = _cat_df(kpi3, "days_per_unit_sold", _round_days)
         _plain_bar(
             df,
-            "Normal stock sat the longest, Aged Brie the shortest",
-            x_title="Days per unit sold",
-            tooltip_value_title="Days per unit sold",
+            "Normal carried the most stock per sale, Aged Brie the least",
+            x_title="Days of stock per sale",
+            tooltip_value_title="Days of stock per sale",
         )
 
     # --- Section 4: Value gained or lost since arrival ---
