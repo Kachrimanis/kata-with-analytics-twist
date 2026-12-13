@@ -74,6 +74,7 @@ def _load_all_data():
         "floor_split":    _kpis.quality_floor_split(
                               conn_c, floor=QUALITY_FLOOR),
         "conjured_products": _kpis.conjured_products(conn_c),
+        "breakeven_savings": _kpis.breakeven_savings_per_100(conn_c),
     }
 
 

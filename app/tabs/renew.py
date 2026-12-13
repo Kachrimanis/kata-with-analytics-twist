@@ -10,8 +10,6 @@ def render(data):
     kpi1_legacy = data.get("kpi1_legacy", [])
     kpi2 = data.get("kpi2_corrected", [])
     floor_split = data.get("floor_split")
-    breakeven_list = data.get("breakeven", [])
-
     conj = next((r for r in kpi1 if r["category"] == "Conjured"), None)
     if conj is None:
         st.error("Data folders are missing. See the README for setup instructions.")
@@ -22,13 +20,15 @@ def render(data):
 
     conj_legacy = next((r for r in kpi1_legacy if r["category"] == "Conjured"), None)
     conj_obs = next((r for r in kpi2 if r["category"] == "Conjured"), None)
-    be_row = breakeven_list[0] if breakeven_list else None
+
+    be_savings = data.get("breakeven_savings")
 
     # Verdict
     with st.container(border=True):
         st.markdown(
-            f"**Renew for one month**, only if every delivery "
-            f"arrives at quality {QUALITY_FLOOR} or higher."
+            f"**Renew for one month on better terms.** "
+            f"Ask for quality {QUALITY_FLOOR} or higher on arrival, "
+            f"or about {be_savings} gold less per 100."
         )
 
     # Four key numbers
@@ -72,17 +72,17 @@ def render(data):
             st.metric(f"At quality {QUALITY_FLOOR}+", "n/a", border=True)
 
     with c4:
-        if be_row:
+        if be_savings is not None:
             st.metric(
-                "Break-even price",
-                f"{be_row['breakeven_unit_cost']:.2f} gold/unit",
-                delta=f"We pay {be_row['actual_unit_cost']:.2f} today",
+                "Price cut to break even",
+                f"{be_savings} gold less",
+                delta="Per 100 gold we pay today",
                 delta_color="red",
                 delta_arrow="off",
                 border=True,
             )
         else:
-            st.metric("Break-even price", "n/a", border=True)
+            st.metric("Price cut to break even", "n/a", border=True)
 
     # Space before charts
     st.markdown("")
@@ -138,14 +138,18 @@ def render(data):
 
     # Trust note
     with st.container(border=True):
-        st.markdown(
-            "These numbers come from one month and 65 lots."
-        )
-        st.page_link(
-            data["pages"]["trust"],
-            label="Can we trust the data?",
-            icon=":material/verified:",
-        )
+        note_left, note_right = st.columns([3, 1])
+        with note_left:
+            st.markdown(
+                "These numbers come from one month and 65 lots, "
+                "all from one order bought in the first days of September."
+            )
+        with note_right:
+            st.page_link(
+                data["pages"]["trust"],
+                label="Can we trust the data?",
+                icon=":material/verified:",
+            )
 
 
 if "app_data" in st.session_state:
