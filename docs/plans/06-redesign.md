@@ -180,25 +180,53 @@ No "deliveries arriving at quality 40 or above were mostly profitable" sentence.
 ## Tab 3: "The five measures"
 
 An interviewer will look for the KPIs, so they get their own tab instead of being
-hidden in a section. One section per measure, numbered.
+hidden in a section. Five numbered sections, one per measure, plain names.
 
-**Section 1:** "1. Gross profit per gold invested" (KPI 1)
-Gold back per 100 by category, corrected only. Bar chart or table.
+**Top line:** Sulfuras excluded from charts (never loses quality, rarely sells),
+with its own numbers (140 gold back, 37 days, no value change). Same line says
+Conjured is shown in gold, other categories in grey.
 
-**Section 2:** "2. Unsellable stock" (KPI 2)
-Obsolescence and excess per gold by category.
+**Colors:** Every chart on this tab uses gold for Conjured and grey for the rest.
+No green/red bars: the reference line (100 or zero) shows good vs bad. No
+st.success, st.info, st.error.
 
-**Section 3:** "3. Days on shelf per unit sold" (KPI 3)
-Days per unit sold by category.
+**Layout per section:** `st.columns([1, 2])`. Left: 1-2 sentences on what it
+measures and why it matters, plus a caption saying lagging or leading. Right:
+one horizontal bar chart with the four non-Legendary categories, Conjured in
+gold, rest grey, value label at end of each bar. Chart title as bold text above
+the chart, stating the conclusion.
 
-**Section 4:** "4. Value gained or lost" (KPI 4)
-Value change per gold by category.
+No toggle (old/corrected engine goes in tab 4). No tables under charts. No
+numbers computed in the app: everything from kpis.py functions.
 
-**Section 5:** "5. Profit by arrival quality" (KPI 5)
-Quality buckets for Conjured, the leading indicator.
+**Section 1: "Gold back per 100 spent"** (KPI 1, lagging)
+Horizontal bar, x = gold back per 100 spent, break-even line at 100.
+Title: "Aged Brie returned the most, Normal lost the most."
 
-Plain words throughout: no "kpi", "obsolescence", "engine", "bucket" in titles
-or labels. Each section is an `st.expander`, all open by default.
+**Section 2: "Unsellable stock"** (KPI 2, lagging)
+Shows only obsolescence (quality-0 dead stock) because unsold sellable stock was
+close to zero everywhere (said in the text). Horizontal bar, x = unsellable per
+100 gold invested. No break-even line.
+Title: "Conjured had the most dead stock, Aged Brie had none."
+
+**Section 3: "Days on the shelf"** (KPI 3, lagging)
+Horizontal bar, x = days per unit sold. Text notes that for Aged Brie and
+Backstage Pass more days can mean more value gained; for Conjured and Normal
+more days means more value lost.
+Title: "Normal stock sat the longest, Aged Brie the shortest."
+
+**Section 4: "Value gained or lost since arrival"** (KPI 4, lagging)
+Diverging horizontal bar centered at zero, x = gained or lost per 100 compared
+to day-one value (not per gold invested: this compares to arrival value, not
+purchase cost). Text notes this only counts units that sold; units that went bad
+show up in measure 2.
+Title: "Aged Brie gained the most, Conjured lost the most."
+
+**Section 5: "Quality on arrival"** (KPI 5, leading)
+No chart. One line across full width: on average, Conjured lots at quality 40+
+made money, below 40 they lost it. Notes that this applies to Conjured because
+that is the decision; for Aged Brie quality goes up with time so the same
+threshold would not apply. Points to the "What quality to ask for?" tab.
 
 ---
 
