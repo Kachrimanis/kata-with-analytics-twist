@@ -8,7 +8,7 @@ Renew the Arcane Conjurers Guild contract for one month on better terms. The opt
 
 A quick note on terms: a lot is one batch of one product, quality goes from 0 (unsellable) to 50 (best price), and the selling price follows quality.
 
-Our review of the inventory system found that it was not applying the correct decay rate for Conjured items. The old reports showed that for every 100 gold spent on Conjured, the inn got back 150 gold. The real number is 97 gold: a small loss instead of a large gain. Every number in this memo uses the corrected data.
+Our review of the inventory system found that it was not applying the correct decay rate for Conjured items. The old reports showed that for every 100 gold spent on Conjured, the inn got back 150 gold. With the correct decay rate it is 97 gold: a small loss instead of a large gain. Every number in this memo uses the corrected data.
 
 Here is how each category performed in September, per 100 gold spent:
 
@@ -41,7 +41,7 @@ All 65 Conjured lots were purchased between 29 August and 1 September and sold d
 
 1. Ask the supplier whether they can guarantee quality 40 or above on arrival.
 2. Review Conjured performance after the renewal month using the same measures.
-3. Investigate Normal items separately: they lose the most of any category (34 gold of every 100 gold spent goes to waste).
+3. Investigate Normal items separately: they lose the most of any category (they lose 34 gold of every 100 gold spent).
 4. Switch the inventory system to the corrected engine, which is already built and tested, so that future reports reflect the correct decay rate.
 
 The numbers behind this memo are in the app.
