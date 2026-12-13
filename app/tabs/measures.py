@@ -221,7 +221,15 @@ def render(data):
         f"On average, Conjured lots arriving at quality {QUALITY_FLOOR} or above "
         f"made money, and below {QUALITY_FLOOR} they lost it. "
         "For categories like Aged Brie, where quality goes up with time, "
-        "the same threshold would not apply. "
-        "See the **What quality to ask for?** tab for the full picture."
+        "the same threshold would not apply."
+    )
+    st.page_link(
+        data["pages"]["quality"],
+        label="What quality to ask for?",
+        icon=":material/tune:",
     )
     st.caption("Helps decide before the next delivery (leading)")
+
+
+if "app_data" in st.session_state:
+    render(st.session_state["app_data"])

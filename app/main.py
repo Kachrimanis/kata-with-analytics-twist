@@ -18,7 +18,6 @@ if _app_dir not in sys.path:
     sys.path.insert(0, _app_dir)
 
 from theme import QUALITY_FLOOR
-from tabs import renew, quality, measures, trust
 
 st.set_page_config(
     page_title="The Gilded Rose Ledger",
@@ -31,13 +30,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 st.title("The Gilded Rose Ledger", icon=":material/menu_book:")
-
-_TABS = [
-    ("Should we renew?",              renew),
-    ("What quality to ask for?",      quality),
-    ("The five measures",              measures),
-    ("Can we trust the data?",         trust),
-]
 
 
 @st.cache_data
@@ -109,6 +101,26 @@ data = _load_all_data()
 data["floor_split_fn"] = _floor_split
 data["floor_split_product_fn"] = lambda floor, product: _floor_split(floor, product)
 
-for tab, (label, mod) in zip(st.tabs([label for label, _ in _TABS]), _TABS):
-    with tab:
-        mod.render(data)
+pg_renew = st.Page("tabs/renew.py",
+                    title="Should we renew?", url_path="renew", default=True)
+pg_quality = st.Page("tabs/quality.py",
+                     title="What quality to ask for?", url_path="quality")
+pg_measures = st.Page("tabs/measures.py",
+                      title="The five measures", url_path="measures")
+pg_trust = st.Page("tabs/trust.py",
+                   title="Can we trust the data?", url_path="trust")
+
+data["pages"] = {
+    "renew": pg_renew,
+    "quality": pg_quality,
+    "measures": pg_measures,
+    "trust": pg_trust,
+}
+
+st.session_state["app_data"] = data
+
+pg = st.navigation(
+    [pg_renew, pg_quality, pg_measures, pg_trust],
+    position="top",
+)
+pg.run()

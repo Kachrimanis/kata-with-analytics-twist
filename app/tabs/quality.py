@@ -133,3 +133,7 @@ def render(data):
                 })
             df_products = pd.DataFrame(rows)
             st.dataframe(df_products, hide_index=True, use_container_width=True)
+
+
+if "app_data" in st.session_state:
+    render(st.session_state["app_data"])

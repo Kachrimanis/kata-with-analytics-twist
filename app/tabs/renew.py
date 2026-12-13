@@ -27,8 +27,8 @@ def render(data):
     # Verdict
     with st.container(border=True):
         st.markdown(
-            f":green[**Renew for one month**, only if every delivery "
-            f"arrives at quality {QUALITY_FLOOR} or higher.]"
+            f"**Renew for one month**, only if every delivery "
+            f"arrives at quality {QUALITY_FLOOR} or higher."
         )
 
     # Four key numbers
@@ -139,6 +139,14 @@ def render(data):
     # Trust note
     with st.container(border=True):
         st.markdown(
-            "These numbers come from one month and 65 lots. "
-            "See the **How we checked the numbers** tab for how the data was checked."
+            "These numbers come from one month and 65 lots."
         )
+        st.page_link(
+            data["pages"]["trust"],
+            label="Can we trust the data?",
+            icon=":material/verified:",
+        )
+
+
+if "app_data" in st.session_state:
+    render(st.session_state["app_data"])

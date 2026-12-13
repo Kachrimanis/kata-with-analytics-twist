@@ -199,8 +199,12 @@ def render(data):
             f"This only counts units that sold. "
             f"The worst units now reach quality zero before anyone buys "
             f"them, so they drop out and the ones left look better. "
-            f"The loss did not go away, it moved to unsellable stock, "
-            f"measure 2 on the third tab."
+            f"The loss did not go away, it moved to unsellable stock."
+        )
+        st.page_link(
+            data["pages"]["measures"],
+            label="The five measures",
+            icon=":material/analytics:",
         )
         st.markdown(
             f"**Days of stock per sale** goes from {days_old} to "
@@ -208,3 +212,7 @@ def render(data):
             f"units sold. Fewer units sold, so each sale stands for "
             f"more days of stock. This one really gets worse."
         )
+
+
+if "app_data" in st.session_state:
+    render(st.session_state["app_data"])

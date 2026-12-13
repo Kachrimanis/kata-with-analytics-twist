@@ -5,6 +5,13 @@ from streamlit.testing.v1 import AppTest
 
 MAIN_PATH = os.path.join(os.path.dirname(__file__), "..", "main.py")
 
+_PAGES = [
+    "tabs/renew.py",
+    "tabs/quality.py",
+    "tabs/measures.py",
+    "tabs/trust.py",
+]
+
 
 def _mock_kpis_module():
     m = types.ModuleType("kpis")
@@ -65,10 +72,13 @@ def test_app_starts(monkeypatch):
     assert not at.exception, at.exception
 
 
-def test_all_tabs_render(monkeypatch):
+def test_all_pages_render(monkeypatch):
+    """Every page renders without an unhandled exception."""
     _apply_mocks(monkeypatch)
     at = AppTest.from_file(MAIN_PATH, default_timeout=30)
     at.run()
-    assert not at.exception
-    # decision tab: empty data triggers the error guard
-    assert any("Data not loaded" in e.value for e in at.error)
+    assert not at.exception, f"default page: {at.exception}"
+
+    for page in _PAGES[1:]:
+        at.switch_page(page).run()
+        assert not at.exception, f"{page}: {at.exception}"
