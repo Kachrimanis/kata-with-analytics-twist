@@ -178,10 +178,11 @@ days on shelf, value gained or lost. No "kpi", "obsolescence", "engine", "bucket
 
 ## Data folders
 
-The app needs three folders: `data/` (raw, checked in), `data_corrected/`,
-`data_legacy_clean/`. The `gmake dashboard` target already builds both generated
-folders if missing. Someone cloning the repo runs `gmake dashboard` and gets a
-working app. No change needed here.
+The app needs four folders: `data/` (raw, checked in), `data_corrected/`,
+`data_legacy_clean/`, and `data_cleaned/` (for the cleaning check in tab 3).
+Currently `gmake dashboard` only builds `data_corrected/` and `data_legacy_clean/`
+if missing. Add `data_cleaned/` to the dashboard target in the trust tab commit
+(commit 5), so a fresh clone gets a working app with one command.
 
 ---
 
@@ -218,7 +219,10 @@ Target: ~360 lines of app code (main + theme + 3 tabs), down from 932.
 3. Create app/theme.py, rewrite main.py and create renew.py (tab 1), update tests
 4. Create check_delivery.py (tab 2), delete old delivery.py, update tests
 5. Create trust.py (tab 3), delete old data_quality.py and kpis.py tab, update tests
-6. Delete old decision.py, clean up leftover code (`_find_crossover`, unused data keys)
+6. Delete old decision.py, clean up leftover code (`_find_crossover`, unused data keys),
+   and extract the shared profit formula in kpis.py (currently duplicated in
+   kpi5_quality_buckets, lot_detail, and quality_floor_split) into one CTE or helper
+   they all use. Tests must still pass with the same numbers.
 
 Tests pass after every commit. Each tab can be checked in the browser before moving
 to the next.
