@@ -18,6 +18,12 @@ def _mock_kpis_module():
     m.lot_detail = lambda *a, **kw: []
     m.pick_decay_lot = lambda *a, **kw: None
     m.quality_series = lambda *a, **kw: []
+    m.gold_back_per_100 = lambda ratio: None if ratio is None else round(100 * (1 + ratio))
+    m.per_100 = lambda ratio: None if ratio is None else round(ratio * 100)
+    m.quality_floor_split = lambda *a, **kw: {
+        "at_or_above": {"lots": 0, "profitable_lots": 0, "gold_back_per_100": None},
+        "below": {"lots": 0, "profitable_lots": 0, "gold_back_per_100": None},
+    }
     return m
 
 

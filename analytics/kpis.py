@@ -312,6 +312,13 @@ def gold_back_per_100(ratio):
     return round(100 * (1 + ratio))
 
 
+def per_100(ratio):
+    """Convert a ratio to 'X per 100': 0.577 becomes 58."""
+    if ratio is None:
+        return None
+    return round(ratio * 100)
+
+
 def quality_floor_split(conn, floor=40, category="Conjured"):
     """Split lots into at-or-above vs below a quality floor.
 

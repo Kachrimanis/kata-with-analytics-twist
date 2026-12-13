@@ -245,6 +245,13 @@ def test_gold_back_per_100():
     assert kpis.gold_back_per_100(None) is None
 
 
+def test_per_100():
+    """0.577 -> 58, 0.0 -> 0, None -> None."""
+    assert kpis.per_100(0.577) == 58
+    assert kpis.per_100(0.0) == 0
+    assert kpis.per_100(None) is None
+
+
 def test_quality_floor_split(conn):
     """
     floor=40:
