@@ -2,13 +2,15 @@
 
 ## Recommendation
 
-Renew the Arcane Conjurers Guild contract for one month, with one condition: minimum quality of 40 on arrival for every delivery. Review the results at the end of the month using the same measures described below.
+Renew the Arcane Conjurers Guild contract for one month on better terms. The options below give you leverage in that conversation. Review the results at the end of the month using the same measures.
 
 ## Why
 
+A quick note on terms: a lot is one batch of one product, quality goes from 0 (unsellable) to 50 (best price), and the selling price follows quality.
+
 Our review of the inventory system found that it was not applying the correct decay rate for Conjured items. The old reports showed that for every 100 gold spent on Conjured, the inn got back 150 gold. The real number is 97 gold: a small loss instead of a large gain. Every number in this memo uses the corrected data.
 
-Here is how each category performed in September, per 100 gold invested:
+Here is how each category performed in September, per 100 gold spent:
 
 | Category | Returned per 100 gold spent |
 |---|---|
@@ -17,23 +19,29 @@ Here is how each category performed in September, per 100 gold invested:
 | Conjured | 97 gold |
 | Normal | 66 gold |
 
-Conjured is not the worst category. Normal loses more. Shifting capital toward Aged Brie is attractive, but depends on whether the supplier can deliver enough volume.
+Conjured is not the worst category. Normal loses more. The main problem with Conjured is dead stock. Of every 100 gold spent on Conjured items, 58 gold ends up as unsold inventory at zero quality: goods that can no longer be sold.
 
-The main problem with Conjured is dead stock. Of every 100 gold invested in Conjured items, 58 gold ends up as unsold inventory at zero quality: goods that can no longer be sold.
+## Options
 
-## The condition
+Three levers you can bring to the negotiation:
 
-Not all Conjured deliveries are equal. Lots that arrived at quality 40 or above returned 141 gold per 100 gold spent, and 19 of those 27 lots were profitable. Below 40, the picture reverses: 66 gold back per 100 gold, with only 11 of 38 lots profitable. The floor at 40 is a starting threshold based on one month of data, not a permanent rule.
+**a. Quality floor: ask for quality 40 or higher on arrival.** This is the strongest option. Lots that arrived at quality 40 or above returned 141 gold per 100 gold spent, and 19 of those 27 lots were profitable. Below 40, the picture reverses: 66 gold back per 100 gold, with only 11 of 38 lots profitable. The pattern holds for both Conjured products: Mana Cake returned 122 gold above the line and 75 below, Healing Draught returned 161 above and 54 below. The cost is that 38 of the 65 lots would not have met this bar.
 
-As a second lever: a price cut to 9.80 gold per unit (from 10.11 today) would eliminate the overall loss. But the quality floor is the stronger fix, because it selects deliveries that actually earn profit, not just deliveries that lose less.
+**b. Price cut: ask for about 3 gold less per 100.** That is break-even. It stops the loss but does not fix the bad lots.
+
+**c. Both**, if the supplier agrees.
+
+If you have to pick one, go with (a). It selects lots that actually earn profit, not just lots that lose less.
 
 ## Risks
 
-These numbers come from one month (September) and 65 Conjured lots. The quality threshold is consistent across two different ways of grouping the data, but the sample is small. The floor improves the odds. It does not guarantee profit on every delivery.
+All 65 Conjured lots were purchased between 29 August and 1 September and sold during September, so this is one order, not a month of separate deliveries. The corrected numbers replay those same lots and customers with the right decay rule: they show what September would have looked like, not something we observed directly. The quality floor at 40 is a starting threshold from one month of data. It improves the odds but does not guarantee profit on every lot.
 
 ## Next steps
 
 1. Ask the supplier whether they can guarantee quality 40 or above on arrival.
 2. Review Conjured performance after the renewal month using the same measures.
-3. Investigate Normal items separately: they lose the most of any category (34 gold lost per 100 gold spent) and deserve their own review.
+3. Investigate Normal items separately: they lose the most of any category (34 gold of every 100 gold spent goes to waste).
 4. Switch the inventory system to the corrected engine, which is already built and tested, so that future reports reflect the correct decay rate.
+
+The numbers behind this memo are in the app.

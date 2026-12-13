@@ -23,3 +23,17 @@
 - I didn't look at Conjured alone. Normal loses more, so the question for Allison is "compared to what".
 - For the quality threshold I tried two bucket sizes, so it isn't picked to fit the data.
 - The KPI queries are in one module with tests, so the doc, the dashboard and the agent use the same numbers.
+
+## Step 4: the dashboard
+
+- The first version had too much in it: a toggle between the old and the new engine, five charts on one page and a lot of custom HTML. I used it as Allison would and it was confusing, so I redesigned it.
+- Four pages, each one answers one question: should we renew, what quality to ask for, the five measures, can we trust the data.
+- One unit for money everywhere, gold back per 100 spent, the same as in the memo.
+- Every number on a page comes from analytics/kpis.py. The app only shows them.
+- Building the quality page I found two things that changed the memo. All Conjured lots were bought in the first days of September, so it is one order. And the line at 40 holds for both Conjured products, so it is about quality and not about which product.
+
+## Step 5: the memo
+
+- Allison negotiates with the supplier, so the memo gives her options instead of one answer: a minimum quality, a lower price or both, and says which one I would pick.
+- The break-even price was an average of two products with different costs, so I wrote it as gold less per 100 instead of a price per unit.
+- The risks say what the data can't show: it is one order, and the corrected numbers show what September would have looked like with the right rule, not what happened.
