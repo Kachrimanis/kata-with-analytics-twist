@@ -8,7 +8,7 @@ SPARQL UPDATE queries, one per business rule.
 from pathlib import Path
 
 from rdflib import Graph, Namespace, Literal, URIRef
-from rdflib.namespace import RDF, RDFS, XSD
+from rdflib.namespace import RDF, XSD
 
 GR = Namespace("http://example.org/gilded-rose#")
 
