@@ -18,7 +18,7 @@ if _app_dir not in sys.path:
     sys.path.insert(0, _app_dir)
 
 from theme import QUALITY_FLOOR
-from tabs import renew, quality, kpis as kpis_tab, data_quality
+from tabs import renew, quality, measures, data_quality
 
 st.set_page_config(
     page_title="The Gilded Rose Ledger",
@@ -35,7 +35,7 @@ st.title("The Gilded Rose Ledger", icon=":material/menu_book:")
 _TABS = [
     ("Should we renew?",              renew),
     ("What quality to ask for?",      quality),
-    ("How do the categories compare?", kpis_tab),
+    ("The five measures",              measures),
     ("Can we trust the numbers?",     data_quality),
 ]
 
