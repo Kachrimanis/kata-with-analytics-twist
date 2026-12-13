@@ -9,7 +9,7 @@ hideWelcomeMessage = true
 
 [theme]
 font = "serif"
-primaryColor = "#C9A227"
+primaryColor = "#A6924E"
 greenColor = "#5b7f5b"
 redColor = "#9b5d50"
 
@@ -23,7 +23,7 @@ redColor = "#9b5d50"
 redBackgroundColor = "#f0e8e6"
 
 [theme.dark]
-primaryColor = "#D4A843"
+primaryColor = "#BBA65C"
 backgroundColor = "#1a1612"
 secondaryBackgroundColor = "#2a2318"
 textColor = "#e8dfc8"
