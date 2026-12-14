@@ -47,6 +47,9 @@ dashboard: $(VENV) ## start the Streamlit dashboard (builds data folders if miss
 eval: $(VENV) ## run the AI agent eval suite (needs ANTHROPIC_API_KEY)
 	python agent/eval.py
 
+check-data: $(VENV) ## validate a raw export: profile, clean, profile again (default: data/)
+	python tools/check_data.py $(FOLDER)
+
 data-legacy: $(VENV) ## regenerate data_legacy_clean/ using the original engine at f8ffbca
 	@git worktree remove --force /tmp/gr-legacy 2>/dev/null || true
 	git worktree add /tmp/gr-legacy f8ffbca
