@@ -139,7 +139,7 @@ def render(data):
     left, right = st.columns([1, 2])
     with left:
         st.markdown(
-            "How much came back for every 100 gold invested, after sales and "
+            "How much came back for every 100 gold spent, after sales and "
             "write-offs. This is the bottom line for each category."
         )
         st.caption("Tells what happened (lagging)")
@@ -156,7 +156,7 @@ def render(data):
     left, right = st.columns([1, 2])
     with left:
         st.markdown(
-            "How much of every 100 gold invested ended up as dead stock "
+            "How much of every 100 gold spent ended up as dead stock "
             "(quality reached zero before selling). "
             "Unsold stock that was still sellable at month end was close to "
             "zero everywhere."
@@ -167,7 +167,7 @@ def render(data):
         _plain_bar(
             df,
             "Conjured had the most dead stock, Aged Brie had none",
-            x_title="Unsellable per 100 gold invested",
+            x_title="Unsellable per 100 gold spent",
             tooltip_value_title="Unsellable per 100",
         )
 
@@ -215,7 +215,7 @@ def render(data):
     # --- Section 5: Quality on arrival ---
     st.markdown("### 5. Quality on arrival")
     st.markdown(
-        "The only measure you can check before buying. "
+        "The only measure you can check when a delivery arrives, before it sells. "
         f"On average, Conjured lots arriving at quality {QUALITY_FLOOR} or above "
         f"made money, and below {QUALITY_FLOOR} they lost it. "
         "For categories like Aged Brie, where quality goes up with time, "
