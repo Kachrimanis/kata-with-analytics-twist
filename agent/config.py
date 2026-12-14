@@ -19,6 +19,16 @@ if _env_path.exists():
 
 API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
+
+# On Streamlit Cloud the key lives in st.secrets, not .env.
+if not API_KEY:
+    try:
+        import streamlit as st
+        API_KEY = st.secrets.get("ANTHROPIC_API_KEY", "")
+        if not MODEL or MODEL == "claude-haiku-5-5":
+            MODEL = st.secrets.get("ANTHROPIC_MODEL", MODEL)
+    except Exception:
+        pass
 API_URL = "https://api.anthropic.com/v1/messages"
 API_VERSION = "2023-06-01"
 

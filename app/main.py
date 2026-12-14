@@ -6,7 +6,8 @@ import streamlit as st
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _analytics = os.path.join(REPO_ROOT, "analytics")
 _tools = os.path.join(REPO_ROOT, "tools")
-for _p in (_analytics, _tools):
+_repo_root_path = REPO_ROOT
+for _p in (_analytics, _tools, _repo_root_path):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
@@ -26,10 +27,104 @@ st.set_page_config(
 )
 
 st.markdown(
-    "<style>.block-container {padding-top: 1rem;}</style>",
+    "<style>.block-container {padding-top: 1.5rem;}</style>",
     unsafe_allow_html=True,
 )
-st.title("The Gilded Rose Ledger", icon=":material/menu_book:")
+_title_left, _title_right = st.columns([5, 1], vertical_alignment="bottom")
+with _title_left:
+    st.title("The Gilded Rose Ledger", icon=":material/menu_book:")
+
+
+# ---------------------------------------------------------------------------
+# Ask-a-question dialog (AI agent)
+# ---------------------------------------------------------------------------
+
+def _has_api_key():
+    from agent.config import API_KEY
+    return bool(API_KEY)
+
+
+def _read_eval_report():
+    """Return the eval report text, or a fallback message."""
+    path = os.path.join(REPO_ROOT, "agent", "eval_report.md")
+    if os.path.isfile(path):
+        return Path(path).read_text()
+    return (
+        "No eval report found yet. Run `gmake eval` to generate one."
+    )
+
+
+@st.dialog("Ask a question", width="large")
+def _ask_dialog():
+    if not _has_api_key():
+        st.markdown(
+            "The AI assistant needs an API key. "
+            "Add `ANTHROPIC_API_KEY` to `.env` (local) "
+            "or to Streamlit secrets (cloud)."
+        )
+        st.markdown("")
+        st.markdown("**Example questions and answers from the eval run:**")
+        st.code(_read_eval_report(), language="markdown")
+        return
+
+    # A form so that pressing Enter submits the question.
+    with st.form("ask_form", border=False):
+        question = st.text_input(
+            "Question",
+            placeholder="What do you want to know about the inn's data?",
+            label_visibility="collapsed",
+        )
+        asked = st.form_submit_button(
+            "Ask", icon=":material/send:", use_container_width=True,
+        )
+
+    if not asked or not question:
+        return
+
+    with st.spinner("Thinking..."):
+        from agent.agent import ask as agent_ask
+        result = agent_ask(question)
+
+    # Show the answer
+    if result.refusal:
+        st.markdown(result.answer)
+    else:
+        # Flag if any tool call used run_sql (a query the assistant wrote)
+        sql_used = any(tc.tool == "run_sql" for tc in result.tool_trace)
+        if sql_used:
+            st.caption(
+                "Computed by a query the assistant wrote. Check it below."
+            )
+        st.markdown(result.answer)
+
+    # Unverified numbers warning
+    if result.unverified_numbers:
+        st.caption(
+            "Numbers not found in tool output: "
+            + ", ".join(result.unverified_numbers)
+        )
+
+    # Tool trace
+    if result.tool_trace:
+        with st.expander("How was this computed?"):
+            for i, tc in enumerate(result.tool_trace, 1):
+                st.markdown(f"**{i}. {tc.tool}**")
+                if tc.tool == "run_sql":
+                    sql_input = tc.input.get("sql", "")
+                    st.code(sql_input, language="sql")
+                else:
+                    st.text(
+                        ", ".join(f"{k}={v}" for k, v in tc.input.items())
+                        if tc.input else "(no parameters)"
+                    )
+                st.text(tc.output[:2000])
+                if i < len(result.tool_trace):
+                    st.markdown("---")
+
+
+with _title_right:
+    if st.button("Ask a question", icon=":material/chat:", type="primary"):
+        _ask_dialog()
 
 
 @st.cache_data
