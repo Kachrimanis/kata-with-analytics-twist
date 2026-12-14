@@ -37,3 +37,25 @@
 - Allison negotiates with the supplier, so the memo gives her options instead of one answer: a minimum quality, a lower price or both, and says which one I would pick.
 - The break-even price was an average of two products with different costs, so I wrote it as gold less per 100 instead of a price per unit.
 - The risks say what the data can't show: it is one order, and the corrected numbers show what September would have looked like with the right rule, not what happened.
+
+## Step 6: RDF
+
+- I hadn't used RDF before. First I asked what it is and how one rule looks as a SPARQL update. Before any code I decided how I would know it works: the same tests and the same approval output as the Python engine.
+- The engine as RDF: items are triples, and each rule in the requirements is one SPARQL update. It passes the 31 unit tests and the 30-day approval test, with the same approved file as the Python engine.
+- One KPI in SPARQL, gold back per 100, gives the same numbers as kpis.py. rdflib is slow on big joins, so the queries sum three things and Python puts them together.
+- For a problem this small RDF doesn't add much over Python and DuckDB. It helps more when data from different systems has to be linked.
+
+## Step 7: the agent
+
+- The agent answers only from our KPI functions, or from a read-only SQL query when no function fits. Under every answer it shows which tool ran and what it returned.
+- Code checks that every number in the answer came from a tool. The model has to call a tool first, and it refuses through a tool too, so the code can see it.
+- The agent's SQL can't read files or the internet. There are limits on time, rows and tool calls. The key is not in the repo.
+- I tested it with 21 questions where we computed the answers ourselves, each run 3 times. In the first run it sometimes refused in plain text instead of using the tool. I fixed that in code, not with a stricter prompt.
+- Two later failures were different: one was a real problem in the agent, the other a bug in the test. I read each failure before fixing anything.
+
+## Step 8: hygiene and deploy
+
+- Before handing in I asked for an audit with separate reviewers. Two of its findings were wrong, so I checked those too.
+- ruff, a pre-commit hook, CI on every push that builds the data on a clean machine, test coverage in the output, and type hints on the functions other modules use.
+- make check-data profiles a new export, cleans it and profiles it again, so next month nobody repeats the steps by hand.
+- The app runs on Streamlit Community Cloud and builds its data the first time it starts. I kept the old engine as a file for that, so no git history is needed.
