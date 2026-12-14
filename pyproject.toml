@@ -15,28 +15,19 @@ dependencies = [
 dev = [
     "approvaltests>=14.0.0",
     "pytest==8.3.3",
+    "ruff>=0.4.0",
 ]
-
-[tool.isort]
-profile = "black"
-line_length = 120
-
-[tool.black]
-line-length = 120
 
 [tool.ruff]
 line-length = 120
 
 [tool.ruff.lint]
-select = ["E", "F", "W"]  # PEP8 errors, warnings, and pyflakes
-ignore = ["E501"]  # Line too long (handled by formatter)
+select = ["E", "F", "W"]
+ignore = ["E501"]
 
-[tool.pylint.format]
-max-line-length = 120
-
-[tool.flake8]
-max-line-length = 120
-extend-ignore = ["E203", "W503"]
-
-[tool.autopep8]
-max_line_length = 120
+[tool.ruff.lint.per-file-ignores]
+"python/texttest_fixture.py" = ["F403", "F405"]  # wildcard import is original kata boilerplate
+"agent/eval.py" = ["E402"]       # imports after sys.path setup
+"agent/tools.py" = ["E402"]      # imports after sys.path setup
+"tools/compute_kpis.py" = ["E402"]
+"app/main.py" = ["E402"]

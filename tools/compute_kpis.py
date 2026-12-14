@@ -47,12 +47,12 @@ def _print_kpi1(c_k1, l_k1, c_st, l_st):
     print(f"  {'-'*w} {'-'*8} {'-'*8}  {'-'*7} {'-'*7}")
     for cat in MAIN_CATS:
         c = c_k1.get(cat, {})
-        l = l_k1.get(cat, {})
+        lg = l_k1.get(cat, {})
         cs = c_st.get(cat, {})
         ls = l_st.get(cat, {})
         note = "  <- engine bug flips this" if cat == "Conjured" else ""
         print(f"  {cat:<{w}} {_fmt(c.get('profit_per_gold'), '+.3f'):>8} "
-              f"{_fmt(l.get('profit_per_gold'), '+.3f'):>8}  "
+              f"{_fmt(lg.get('profit_per_gold'), '+.3f'):>8}  "
               f"{_fmt(cs.get('sell_through'), '.1%'):>7} "
               f"{_fmt(ls.get('sell_through'), '.1%'):>7}{note}")
 
@@ -67,12 +67,12 @@ def _print_kpi2(c_k2, l_k2):
     print(f"  {'-'*w} {'-'*8} {'-'*8}  {'-'*8} {'-'*8}")
     for cat in MAIN_CATS:
         c = c_k2.get(cat, {})
-        l = l_k2.get(cat, {})
+        lg = l_k2.get(cat, {})
         print(f"  {cat:<{w}} "
               f"{_fmt(c.get('obsolescence_per_gold'), '.3f'):>8} "
-              f"{_fmt(l.get('obsolescence_per_gold'), '.3f'):>8}  "
+              f"{_fmt(lg.get('obsolescence_per_gold'), '.3f'):>8}  "
               f"{_fmt(c.get('excess_per_gold'), '.3f'):>8} "
-              f"{_fmt(l.get('excess_per_gold'), '.3f'):>8}")
+              f"{_fmt(lg.get('excess_per_gold'), '.3f'):>8}")
 
 
 def _print_kpi3(c_k3, l_k3):
@@ -85,11 +85,11 @@ def _print_kpi3(c_k3, l_k3):
     print(f"  {'-'*w} {'-'*8} {'-'*8}")
     for cat in MAIN_CATS:
         c = c_k3.get(cat, {})
-        l = l_k3.get(cat, {})
+        lg = l_k3.get(cat, {})
         note = "  (direction reversed)" if cat == "Aged Brie" else ""
         print(f"  {cat:<{w}} "
               f"{_fmt(c.get('days_per_unit_sold'), '.1f'):>8} "
-              f"{_fmt(l.get('days_per_unit_sold'), '.1f'):>8}{note}")
+              f"{_fmt(lg.get('days_per_unit_sold'), '.1f'):>8}{note}")
 
 
 def _print_kpi4(c_k4, l_k4):
@@ -102,10 +102,10 @@ def _print_kpi4(c_k4, l_k4):
     print(f"  {'-'*w} {'-'*8} {'-'*8}")
     for cat in MAIN_CATS:
         c = c_k4.get(cat, {})
-        l = l_k4.get(cat, {})
+        lg = l_k4.get(cat, {})
         print(f"  {cat:<{w}} "
               f"{_fmt(c.get('value_change_per_gold'), '+.3f'):>8} "
-              f"{_fmt(l.get('value_change_per_gold'), '+.3f'):>8}")
+              f"{_fmt(lg.get('value_change_per_gold'), '+.3f'):>8}")
 
 
 def _print_legendary(c_k1, c_k2, c_k3, c_k4):
@@ -145,10 +145,10 @@ def _print_kpi5(conn_c, c_k1):
         print(f"  Break-even unit cost: {r['breakeven_unit_cost']:.2f} gold")
         print(f"  Actual avg unit cost: {r['actual_unit_cost']:.2f} gold")
         print()
-        print(f"  At break-even, profit/gold = 0. The same capital in Aged Brie")
+        print("  At break-even, profit/gold = 0. The same capital in Aged Brie")
         if brie is not None:
             print(f"  returns {brie:+.3f}/gold. A lower price alone does not make Conjured")
-        print(f"  competitive. The quality threshold (>=40) is the stronger condition:"
+        print("  competitive. The quality threshold (>=40) is the stronger condition:"
               "\n  it selects lots that actually make money, not just lose less.")
 
 

@@ -20,7 +20,7 @@ test-python: $(VENV) ## run python tests
 	pytest
 	
 lint: $(VENV) ## Linting - only report issues, don't fix
-	@echo "TODO: Add linting commands here"
+	ruff check .
 
 data: $(VENV) ## rebuild the dataset with your engine into data_corrected/
 	python tools/generate_dataset.py --out data_corrected

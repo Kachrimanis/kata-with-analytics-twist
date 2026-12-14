@@ -8,7 +8,6 @@ tool can return the right number, so pinning tool choice would over-constrain.
 """
 
 import json
-import re
 import sys
 import os
 from datetime import datetime
@@ -159,28 +158,28 @@ def _write_report(results, total_verified, total_numbers):
     pct = f"{total_verified}/{total_numbers} ({100*total_verified/total_numbers:.1f}%)" if total_numbers else "n/a"
 
     lines = [
-        f"# Eval report",
-        f"",
+        "# Eval report",
+        "",
         f"Run: {now}",
         f"Model: {MODEL}",
         f"Runs per question: {RUNS_PER_QUESTION}",
-        f"",
+        "",
         f"Questions: {n} | Passed {RUNS_PER_QUESTION}/{RUNS_PER_QUESTION}: {perfect} | Partial: {partial} | Failed: {failed}",
-        f"",
+        "",
         f"Numeric correct: {numeric_ok}/{len(numeric_qs)} (all runs)",
         f"Refusals correct: {refusal_ok}/{len(refusal_qs)} (all runs)",
         f"Open-ended correct: {any_ok}/{len(any_qs)} (all runs)",
         f"Numbers verified: {pct}",
-        f"",
-        f"---",
-        f"",
+        "",
+        "---",
+        "",
     ]
 
     for r in results:
         status = "PASS" if r["pass_count"] == RUNS_PER_QUESTION else (
             "PARTIAL" if r["pass_count"] > 0 else "FAIL")
         lines.append(f"## {r['id']} [{status}]")
-        lines.append(f"")
+        lines.append("")
         lines.append(f"**Question:** {r['question']}")
         lines.append(f"**Type:** {r['type']}")
         if r["expected"]:
@@ -189,7 +188,7 @@ def _write_report(results, total_verified, total_numbers):
             lines.append(f"**Note:** {r['note']}")
         if r["source"]:
             lines.append(f"**Source:** `{r['source']}`")
-        lines.append(f"")
+        lines.append("")
 
         for i, run in enumerate(r["runs"], 1):
             tag = "ok" if run["passed"] else "FAIL"
@@ -198,10 +197,10 @@ def _write_report(results, total_verified, total_numbers):
             lines.append(f"  Tools: {', '.join(run['tools_used']) or 'none'}")
             if run["unverified"]:
                 lines.append(f"  Not checked: {', '.join(run['unverified'])}")
-            lines.append(f"")
+            lines.append("")
 
-        lines.append(f"---")
-        lines.append(f"")
+        lines.append("---")
+        lines.append("")
 
     REPORT_PATH.write_text("\n".join(lines))
     print(f"\nReport written to {REPORT_PATH}")
