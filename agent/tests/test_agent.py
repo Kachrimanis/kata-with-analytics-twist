@@ -72,6 +72,18 @@ class TestCheckNumbers:
         known = ['{"floor": 35, "category": "Conjured"}']
         assert check_numbers(answer, outputs, known) == []
 
+    def test_absolute_value_match(self):
+        """Answer says 'loses 32' but tool output has -32. Should pass."""
+        answer = "Conjured loses 32 per 100 in value."
+        outputs = ['{"value_change_per_100": -32}']
+        assert check_numbers(answer, outputs) == []
+
+    def test_negative_in_answer_matches_positive_in_output(self):
+        """Answer says -5 but tool output has 5. Should also pass."""
+        answer = "The change was -5 per 100."
+        outputs = ['{"change_per_100": 5}']
+        assert check_numbers(answer, outputs) == []
+
 
 # ---------------------------------------------------------------------------
 # Agent loop tests with fake HTTP
