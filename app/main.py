@@ -85,23 +85,28 @@ def _ask_dialog():
         from agent.agent import ask as agent_ask
         result = agent_ask(question)
 
+    import json as _json
+    import pandas as _pd
+
     # Show the answer
     if result.refusal:
         st.markdown(result.answer)
-    else:
-        # Flag if any tool call used run_sql (a query the assistant wrote)
-        sql_used = any(tc.tool == "run_sql" for tc in result.tool_trace)
-        if sql_used:
-            st.caption(
-                "Computed by a query the assistant wrote. Check it below."
-            )
-        st.markdown(result.answer)
+        return
+
+    # Flag if any tool call used run_sql (a query the assistant wrote)
+    sql_used = any(tc.tool == "run_sql" for tc in result.tool_trace)
+    if sql_used:
+        st.caption(
+            "Computed by a query the assistant wrote. Check it below."
+        )
+    st.markdown(result.answer)
 
     # Unverified numbers warning
     if result.unverified_numbers:
         st.caption(
-            "Numbers not found in tool output: "
+            "Not checked: "
             + ", ".join(result.unverified_numbers)
+            + " (not in what the tools returned)"
         )
 
     # Tool trace
@@ -112,12 +117,23 @@ def _ask_dialog():
                 if tc.tool == "run_sql":
                     sql_input = tc.input.get("sql", "")
                     st.code(sql_input, language="sql")
-                else:
+                elif tc.input:
                     st.text(
                         ", ".join(f"{k}={v}" for k, v in tc.input.items())
-                        if tc.input else "(no parameters)"
                     )
-                st.text(tc.output[:2000])
+                # Show output as a table when it parses as a list of dicts.
+                try:
+                    parsed = _json.loads(tc.output)
+                    if isinstance(parsed, list) and parsed and isinstance(parsed[0], dict):
+                        st.dataframe(
+                            _pd.DataFrame(parsed),
+                            use_container_width=True,
+                            hide_index=True,
+                        )
+                    else:
+                        st.text(str(parsed)[:2000])
+                except Exception:
+                    st.text(tc.output[:2000])
                 if i < len(result.tool_trace):
                     st.markdown("---")
 

@@ -55,10 +55,16 @@ def check_numbers(answer_text, tool_outputs, known_texts=None):
     # Numbers that are almost always filler, not data.
     skip = {"0", "1", "100"}
 
+    # Also index the absolute values so "32" matches "-32" from tool output.
+    abs_known = set()
+    for n in known_nums:
+        abs_known.add(n.lstrip("-"))
+
     unverified = []
     for n in answer_nums:
         if n in skip:
             continue
-        if n not in known_nums:
+        bare = n.lstrip("-")
+        if n not in known_nums and bare not in abs_known:
             unverified.append(n)
     return unverified

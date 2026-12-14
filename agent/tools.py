@@ -68,10 +68,13 @@ def _add_display_fields(rows, ratio_key, display_key, converter):
 
 
 def tool_gross_profit(category=None):
-    """Gross profit per gold invested, by category. Returns gold_back_per_100."""
+    """Gross profit per gold spent, by category. Returns gold_back_per_100 and lost_per_100."""
     rows = kpis.kpi1_gross_profit(_get_conn())
     rows = _add_display_fields(rows, "profit_per_gold", "gold_back_per_100",
                                kpis.gold_back_per_100)
+    for r in rows:
+        if "gold_back_per_100" in r:
+            r["lost_per_100"] = 100 - r["gold_back_per_100"]
     if category:
         rows = [r for r in rows if r["category"] == category]
     return rows
@@ -88,7 +91,7 @@ def tool_sell_through(category=None):
 
 
 def tool_excess_obsolescence(category=None):
-    """Excess and obsolescence per gold invested, by category. Returns per-100 figures."""
+    """Excess and obsolescence per gold spent, by category. Returns per-100 figures."""
     rows = kpis.kpi2_excess_obsolescence(_get_conn())
     rows = _add_display_fields(rows, "obsolescence_per_gold",
                                "obsolescence_per_100", kpis.per_100)
@@ -211,9 +214,10 @@ def tool_cannot_answer(reason):
 TOOL_REGISTRY = {
     "gross_profit": {
         "description": (
-            "Gross profit per gold invested, by category. "
-            "Returns total_cost, revenue, profit_per_gold, and gold_back_per_100 "
-            "(gold returned for every 100 gold spent). "
+            "Gross profit per gold spent, by category. "
+            "Returns total_cost, revenue, profit_per_gold, gold_back_per_100 "
+            "(gold returned for every 100 gold spent), and lost_per_100 "
+            "(gold lost for every 100 gold spent). "
             "Categories: Aged Brie, Backstage Pass, Conjured, Legendary, Normal."
         ),
         "input_schema": _CATEGORY_SCHEMA,
@@ -231,7 +235,7 @@ TOOL_REGISTRY = {
     "excess_obsolescence": {
         "description": (
             "Excess (unsold, still has quality) and obsolescence (unsold, quality 0) "
-            "per gold invested, by category. Returns gold amounts and per-100 figures."
+            "per gold spent, by category. Returns gold amounts and per-100 figures."
         ),
         "input_schema": _CATEGORY_SCHEMA,
         "fn": tool_excess_obsolescence,
