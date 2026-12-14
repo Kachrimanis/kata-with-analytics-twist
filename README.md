@@ -1,3 +1,11 @@
+**This fork has my solution.** The original assignment is below.
+
+[![CI](https://github.com/Kachrimanis/kata-with-analytics-twist/actions/workflows/ci.yml/badge.svg)](https://github.com/Kachrimanis/kata-with-analytics-twist/actions/workflows/ci.yml)
+
+[SOLUTION.md](SOLUTION.md) - how to run and review it | [Live dashboard](https://gilded-rose-ledger.streamlit.app) | [MEMO.md](MEMO.md) - the recommendation for Allison
+
+---
+
 # Kata with Analytics Twist
 
 The Gilded Rose Refactoring Kata, turned into a business case.
