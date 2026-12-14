@@ -1,0 +1,33 @@
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"
+
+[logger]
+hideWelcomeMessage = true
+
+[theme]
+font = "serif"
+primaryColor = "#A6924E"
+greenColor = "#5b7f5b"
+redColor = "#9b5d50"
+
+[theme.light]
+backgroundColor = "#F5F0E8"
+secondaryBackgroundColor = "#EDE8DC"
+textColor = "#2C2416"
+greenColor = "#5b7f5b"
+greenBackgroundColor = "#e8efe8"
+redColor = "#9b5d50"
+redBackgroundColor = "#f0e8e6"
+
+[theme.dark]
+primaryColor = "#BBA65C"
+backgroundColor = "#1a1612"
+secondaryBackgroundColor = "#2a2318"
+textColor = "#e8dfc8"
+greenColor = "#6d9b6d"
+greenBackgroundColor = "#2a3a2a"
+redColor = "#b87060"
+redBackgroundColor = "#3a2a28"

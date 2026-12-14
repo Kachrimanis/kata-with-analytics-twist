@@ -8,6 +8,7 @@ __pycache__
 # Environment variable files
 .env
 .env.*
+!.env.example
 
 # Coverage artifacts
 .coverage
@@ -41,6 +42,8 @@ _reviewer/
 
 # Candidate-regenerated data
 data_corrected/
+data_legacy_clean/
+data_cleaned/
 
 # ApprovalTests scratch dir (contains local paths)
 .approval_tests_temp/

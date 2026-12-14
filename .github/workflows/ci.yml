@@ -1,0 +1,28 @@
+name: CI
+
+on: push
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history: make data-legacy needs the first commit
+
+      - uses: astral-sh/setup-uv@v4
+
+      - name: Build datasets
+        run: |
+          make data
+          make data-legacy
+
+      - name: Lint
+        run: make lint
+
+      - name: Test
+        run: make test
+
+      - name: Check data
+        run: make check-data

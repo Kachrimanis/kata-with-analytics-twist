@@ -17,10 +17,38 @@ $(VENV): pyproject.toml
 test: $(VENV) test-python ## run all tests
 
 test-python: $(VENV) ## run python tests
-	pytest python/tests/
+	pytest --cov --cov-report=term-missing:skip-covered
 	
 lint: $(VENV) ## Linting - only report issues, don't fix
-	@echo "TODO: Add linting commands here"
+	ruff check .
 
 data: $(VENV) ## rebuild the dataset with your engine into data_corrected/
 	python tools/generate_dataset.py --out data_corrected
+
+compare: $(VENV) ## compare data_cleaned vs data_legacy_clean, then data_legacy_clean vs data_corrected
+	python tools/compare_data.py data_cleaned data_legacy_clean
+	python tools/compare_data.py data_legacy_clean data_corrected
+
+data-cleaned: $(VENV) ## clean data/ and write to data_cleaned/
+	python tools/clean_data.py
+
+profile: $(VENV) ## profile data quality in data/ (or pass FOLDER=data_cleaned etc.)
+	python tools/profile_data.py $(FOLDER)
+
+kpis: $(VENV) ## compute KPIs for data_corrected and data_legacy_clean
+	python tools/compute_kpis.py
+
+dashboard: $(VENV) ## start the Streamlit dashboard (builds data folders if missing)
+	@if [ ! -d data_corrected ]; then $(MAKE) data; fi
+	@if [ ! -d data_legacy_clean ]; then $(MAKE) data-legacy; fi
+	@if [ ! -d data_cleaned ]; then $(MAKE) data-cleaned; fi
+	streamlit run app/main.py
+
+eval: $(VENV) ## run the AI agent eval suite (needs ANTHROPIC_API_KEY)
+	python agent/eval.py
+
+check-data: $(VENV) ## validate a raw export: profile, clean, profile again (default: data/)
+	python tools/check_data.py $(FOLDER)
+
+data-legacy: $(VENV) ## regenerate data_legacy_clean/ using the original (pre-fix) engine
+	python tools/generate_legacy_dataset.py
