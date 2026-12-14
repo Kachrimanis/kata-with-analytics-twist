@@ -32,13 +32,9 @@ Three parallel reviews: code quality, docs/reviewer perspective, strict assignme
 - **Fix size:** Small
 - **Recommendation:** Strip the email header from every file (a one-liner with sed) and commit them. The AGENTS.md rule says "Remove the header before submission", not "never submit."
 
-### 2. Expected-pattern table in docs/kpis.md is backwards for KPI 3 and KPI 4
+### 2. ~~Expected-pattern table in docs/kpis.md~~ FALSE POSITIVE
 
-- **What:** The summary table (lines 148-156) predicts directions that contradict the actual numbers shown earlier in the doc. KPI 4 says corrected Conjured will be "more negative" but it is -0.323 vs legacy -0.467 (less negative). KPI 3 says legacy will be "lower" but it is 19.4 vs corrected 23.6.
-- **Where:** `docs/kpis.md:148-156`
-- **Why it matters:** An interviewer skimming the table gets predictions that don't match the results. The detailed KPI sections are correct, but the table is misleading.
-- **Fix size:** Trivial
-- **Recommendation:** Fix the two cells or delete the table. The detailed sections already explain the counterintuitive directions.
+The audit agent hallucinated a summary table that does not exist. The KPI sections themselves correctly explain the counterintuitive directions for KPI 3 (lines 78-80) and KPI 4 (line 103). No fix needed.
 
 ### 3. No CI pipeline, no pre-commit hooks, lint target is a TODO stub
 
@@ -71,6 +67,7 @@ Three parallel reviews: code quality, docs/reviewer perspective, strict assignme
 - **Why it matters:** An interviewer may ask "how do you verify the agent picked the right tool?" The honest answer is: you don't, you only check the numbers. The dead field suggests you intended to but didn't finish.
 - **Fix size:** Small
 - **Recommendation:** Either implement the check (look for the tool name in the tool trace) or remove the field. Removing is simpler and more honest.
+- **Status:** FIXED. Removed `tool_must_use` from all 8 questions. Added one-line rationale in eval.py docstring.
 
 ### 7. Chart helper duplication between measures.py and charts.py
 
@@ -79,6 +76,7 @@ Three parallel reviews: code quality, docs/reviewer perspective, strict assignme
 - **Why it matters:** An obvious interview question: "could these be one function?" The answer is yes, with an optional reference_line parameter. Three similar charts is borderline.
 - **Fix size:** Medium
 - **Recommendation:** Merge into one function with an optional `reference_line` parameter, or be ready to explain why you kept them separate (each is short and readable on its own).
+- **Status:** Kept as is. Each helper is short and readable on its own. An earlier attempt to merge them broke the value labels because each chart positions them differently. The duplication is the simpler option here.
 
 ### 8. Plan 04 describes a dashboard that no longer exists
 
@@ -87,6 +85,7 @@ Three parallel reviews: code quality, docs/reviewer perspective, strict assignme
 - **Why it matters:** A reviewer reading plans in order will be confused when the actual app does not match plan 04.
 - **Fix size:** Trivial
 - **Recommendation:** Add one line at the top: "Superseded by 06-redesign.md."
+- **Status:** FIXED.
 
 ### 9. Unused import and duplicated constant in app
 
@@ -95,6 +94,7 @@ Three parallel reviews: code quality, docs/reviewer perspective, strict assignme
 - **Why it matters:** Linting flags. Small but trivially fixable.
 - **Fix size:** Trivial
 - **Recommendation:** Remove the unused import. Move `_CAT_ORDER` to `theme.py`.
+- **Status:** FIXED. Removed `breakeven_rule` import. Moved `CAT_ORDER` to `theme.py`, updated both tabs.
 
 ### 10. `altair` is an implicit transitive dependency
 
@@ -103,6 +103,7 @@ Three parallel reviews: code quality, docs/reviewer perspective, strict assignme
 - **Why it matters:** If streamlit ever drops altair, the app breaks. An interviewer checking dependencies might notice.
 - **Fix size:** Trivial
 - **Recommendation:** Add `altair` to the dependency list.
+- **Status:** FIXED.
 
 ---
 
@@ -111,13 +112,13 @@ Three parallel reviews: code quality, docs/reviewer perspective, strict assignme
 | # | What | Where | Fix size |
 |---|---|---|---|
 | 11 | `docs/kpis.md` and `docs/plans/03-kpis.md` overlap heavily | Both files | Small: add cross-reference |
-| 12 | "break-even" not glossed in MEMO.md | `MEMO.md:31` | Trivial |
-| 13 | 14 vs 15 missing-values count discrepancy | `docs/data_quality.md:16` vs AGENTS.md notes | Trivial |
+| 12 | "break-even" not glossed in MEMO.md | `MEMO.md:31` | FIXED |
+| 13 | 14 vs 15 missing-values count: 14 is correct (profiler confirmed), memory note was wrong | n/a | FALSE POSITIVE |
 | 14 | SQL validation regex in agent is a heuristic, not a parser | `agent/tools.py:161-177` | Trivial: add a comment |
-| 15 | `sys.path` manipulation in `app/main.py` and `agent/tools.py` | Both files | Medium: would need package restructure |
+| 15 | `sys.path` manipulation in `app/main.py` and `agent/tools.py` | Both files | Kept: needs a package restructure, next step |
 | 16 | `_int()` does `int(float(s))` - silent truncation | `tools/clean_data.py:44-46` | Trivial: be ready to explain |
 | 17 | Stale Python 2 import in texttest_fixture.py | `python/texttest_fixture.py:2` | Trivial: original kata boilerplate |
-| 18 | Plan 07 missing (numbering skips 06 to 08) | `docs/plans/` | Trivial |
+| 18 | Plan 07 missing (numbering skips 06 to 08) | `docs/plans/` | Kept: renaming would break references in conversation history |
 | 19 | `config.py` empty-string edge case in model fallback | `agent/config.py:28` | Trivial |
 | 20 | `_make_items()` duplicated between fixture and approval test | Two files | Trivial |
 

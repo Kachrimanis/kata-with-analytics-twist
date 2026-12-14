@@ -27,7 +27,7 @@ Three levers you can bring to the negotiation:
 
 **a. Quality floor: ask for quality 40 or higher on arrival.** This is the strongest option. Lots that arrived at quality 40 or above returned 141 gold per 100 gold spent, and 19 of those 27 lots were profitable. Below 40, the picture reverses: 66 gold back per 100 gold, with only 11 of 38 lots profitable. The pattern holds for both Conjured products: Mana Cake returned 122 gold above the line and 75 below, Healing Draught returned 161 above and 54 below. The cost is that 38 of the 65 lots would not have met this bar.
 
-**b. Price cut: ask for about 3 gold less per 100.** That is break-even. It stops the loss but does not fix the bad lots.
+**b. Price cut: ask for about 3 gold less per 100.** That is break-even: the point where we stop losing money on the category. It stops the loss but does not fix the bad lots.
 
 **c. Both**, if the supplier agrees.
 

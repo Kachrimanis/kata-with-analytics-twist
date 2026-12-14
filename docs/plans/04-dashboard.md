@@ -1,3 +1,5 @@
+*Superseded by 06-redesign.md.*
+
 # Step 4: Dashboard
 
 ## Goal
