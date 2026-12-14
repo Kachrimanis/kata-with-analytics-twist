@@ -36,6 +36,13 @@ class TestExtractNumbers:
     def test_dedup(self):
         assert extract_numbers("97 and 97 again") == ["97"]
 
+    def test_dates_not_split(self):
+        """Dates like 2026-09-01 should extract as 2026, not -09 or -01."""
+        nums = extract_numbers("sales cover 2026-09-01 to 2026-09-29")
+        assert "-9" not in nums
+        assert "-1" not in nums
+        assert "2026" in nums
+
 
 class TestCheckNumbers:
     def test_all_verified(self):

@@ -3,7 +3,8 @@
 import re
 
 # Match integers, decimals, and percentages (captures the numeric part).
-_NUM_RE = re.compile(r"-?\d[\d,]*\.?\d*")
+# The lookbehind prevents matching -09 in dates like 2026-09-01.
+_NUM_RE = re.compile(r"(?<!\d)-?\d[\d,]*\.?\d*")
 
 
 def _normalize(s):
