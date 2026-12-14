@@ -73,7 +73,7 @@ def _keep(rows, keys):
     return [{k: r[k] for k in keys if k in r} for r in rows]
 
 
-def tool_gross_profit(category=None):
+def tool_gross_profit(category: str | None = None) -> list[dict]:
     """Gross profit per gold spent, by category. Returns gold_back_per_100 and lost_per_100."""
     rows = kpis.kpi1_gross_profit(_get_conn())
     rows = _replace_with_display(rows, "profit_per_gold", "gold_back_per_100",
@@ -87,7 +87,7 @@ def tool_gross_profit(category=None):
                         "gold_back_per_100", "lost_per_100"])
 
 
-def tool_sell_through(category=None):
+def tool_sell_through(category: str | None = None) -> list[dict]:
     """Sell-through rate (units sold / units purchased), by category. Returns sold_per_100."""
     rows = kpis.sell_through(_get_conn())
     rows = _replace_with_display(rows, "sell_through", "sold_per_100",
@@ -98,7 +98,7 @@ def tool_sell_through(category=None):
                         "sold_per_100"])
 
 
-def tool_unsellable_stock(category=None):
+def tool_unsellable_stock(category: str | None = None) -> list[dict]:
     """Unsellable and excess stock per gold spent, by category. Returns per-100 figures."""
     rows = kpis.kpi2_excess_obsolescence(_get_conn())
     rows = _replace_with_display(rows, "obsolescence_per_gold",
@@ -111,7 +111,7 @@ def tool_unsellable_stock(category=None):
                         "excess_per_100"])
 
 
-def tool_days_of_stock(category=None):
+def tool_days_of_stock(category: str | None = None) -> list[dict]:
     """Days of stock per sale, by category. Returns whole days."""
     rows = kpis.kpi3_days_on_shelf(_get_conn())
     for r in rows:
@@ -122,7 +122,7 @@ def tool_days_of_stock(category=None):
     return _keep(rows, ["category", "days_per_sale"])
 
 
-def tool_value_change(category=None):
+def tool_value_change(category: str | None = None) -> list[dict]:
     """Value gained or lost vs arrival price, by category. Returns gained_or_lost_per_100."""
     rows = kpis.kpi4_value_change(_get_conn())
     rows = _replace_with_display(rows, "value_change_per_gold",
@@ -132,7 +132,7 @@ def tool_value_change(category=None):
     return _keep(rows, ["category", "gained_or_lost_per_100"])
 
 
-def tool_quality_buckets(category="Conjured", bucket_size=5):
+def tool_quality_buckets(category: str = "Conjured", bucket_size: int = 5) -> list[dict]:
     """Gold back per 100 by initial-quality bucket. Returns gold_back_per_100."""
     rows = kpis.kpi5_quality_buckets(_get_conn(), bucket_size=int(bucket_size),
                                      category=category)
@@ -142,13 +142,13 @@ def tool_quality_buckets(category="Conjured", bucket_size=5):
                         "gold_back_per_100"])
 
 
-def tool_breakeven(category="Conjured"):
+def tool_breakeven(category: str = "Conjured") -> list[dict]:
     """Price cut needed to break even for a category. Returns price_cut_per_100."""
     savings = kpis.breakeven_savings_per_100(_get_conn(), category=category)
     return [{"category": category, "price_cut_per_100": savings}]
 
 
-def tool_quality_floor_split(category="Conjured", floor=40):
+def tool_quality_floor_split(category: str = "Conjured", floor: int = 40) -> dict:
     """Split lots above/below a quality floor. Returns gold_back_per_100 per side."""
     return kpis.quality_floor_split(_get_conn(), floor=int(floor),
                                     category=category)
@@ -165,7 +165,7 @@ _FORBIDDEN = re.compile(
 )
 
 
-def _validate_sql(sql):
+def _validate_sql(sql: str) -> str:
     """Reject anything that is not a single read-only SELECT."""
     stripped = sql.strip().rstrip(";").strip()
     if not stripped.upper().startswith("SELECT"):
@@ -177,7 +177,7 @@ def _validate_sql(sql):
     return stripped
 
 
-def tool_run_sql(sql):
+def tool_run_sql(sql: str) -> list[dict]:
     """Run a read-only SQL SELECT on the inn's data (tables: items, sales, daily_inventory)."""
     cleaned = _validate_sql(sql)
     limited = f"SELECT * FROM ({cleaned}) _q LIMIT {SQL_ROW_LIMIT}"
@@ -209,7 +209,7 @@ def tool_run_sql(sql):
 # cannot_answer tool
 # ---------------------------------------------------------------------------
 
-def tool_cannot_answer(reason):
+def tool_cannot_answer(reason: str) -> dict:
     """Call this when the question is not about the inn's data."""
     return {"refused": True, "reason": reason}
 
@@ -372,7 +372,7 @@ TOOL_REGISTRY = {
 }
 
 
-def anthropic_tool_definitions():
+def anthropic_tool_definitions() -> list[dict]:
     """Return the tool list in the format the Anthropic messages API expects."""
     return [
         {
@@ -384,7 +384,7 @@ def anthropic_tool_definitions():
     ]
 
 
-def call_tool(name, arguments):
+def call_tool(name: str, arguments: dict) -> str:
     """Dispatch a tool call. Returns JSON string of the result."""
     if name not in TOOL_REGISTRY:
         return json.dumps({"error": f"Unknown tool: {name}"})

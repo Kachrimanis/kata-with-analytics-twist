@@ -24,7 +24,7 @@ def _rows(conn, sql, params=None):
     return [dict(zip(cols, row)) for row in cur.fetchall()]
 
 
-def kpi1_gross_profit(conn):
+def kpi1_gross_profit(conn: duckdb.DuckDBPyConnection) -> list[dict]:
     """KPI 1 (lagging): Gross profit per gold invested.
 
     profit = revenue - COGS - write-off cost
@@ -62,7 +62,7 @@ def kpi1_gross_profit(conn):
     """)
 
 
-def sell_through(conn):
+def sell_through(conn: duckdb.DuckDBPyConnection) -> list[dict]:
     """Supporting metric: fraction of purchased units that sold."""
     return _rows(conn, """
         WITH sold AS (
@@ -81,7 +81,7 @@ def sell_through(conn):
     """)
 
 
-def kpi2_excess_obsolescence(conn):
+def kpi2_excess_obsolescence(conn: duckdb.DuckDBPyConnection) -> list[dict]:
     """KPI 2 (lagging): Excess and Obsolescence per gold invested.
 
     obsolescence_per_gold: cost of quality-0 unsold stock at EOD / total capital
@@ -124,7 +124,7 @@ def kpi2_excess_obsolescence(conn):
     """)
 
 
-def kpi3_days_on_shelf(conn):
+def kpi3_days_on_shelf(conn: duckdb.DuckDBPyConnection) -> list[dict]:
     """KPI 3 (lagging): Days of sellable inventory per unit sold.
 
     SUM(units_on_hand WHERE quality > 0) / total_units_sold across all days.
@@ -154,7 +154,7 @@ def kpi3_days_on_shelf(conn):
     """)
 
 
-def kpi4_value_change(conn):
+def kpi4_value_change(conn: duckdb.DuckDBPyConnection) -> list[dict]:
     """KPI 4 (lagging): Value gained or lost vs arrival price per gold invested.
 
     arrival_price: for Legendary, base_price (fixed pricing, not quality-proportional).
@@ -228,7 +228,7 @@ def _lot_profit_cte(where_clause):
     """
 
 
-def kpi5_quality_buckets(conn, bucket_size=5, category="Conjured"):
+def kpi5_quality_buckets(conn: duckdb.DuckDBPyConnection, bucket_size: int = 5, category: str = "Conjured") -> list[dict]:
     """KPI 5 (leading): Profit per gold by initial quality bucket.
 
     Uses the same profit formula as KPI 1. Allison observes initial_quality on
@@ -248,7 +248,7 @@ def kpi5_quality_buckets(conn, bucket_size=5, category="Conjured"):
     """, [category])
 
 
-def breakeven(conn, category="Conjured"):
+def breakeven(conn: duckdb.DuckDBPyConnection, category: str = "Conjured") -> list[dict]:
     """Break-even unit cost for a category given actual sell-through and revenue."""
     return _rows(conn, """
         SELECT
@@ -263,7 +263,7 @@ def breakeven(conn, category="Conjured"):
     """, [category])
 
 
-def pick_decay_lot(conn, category="Conjured"):
+def pick_decay_lot(conn: duckdb.DuckDBPyConnection, category: str = "Conjured") -> str | None:
     """Pick a lot with the most days of data for the decay chart."""
     rows = _rows(conn, """
         SELECT i.item_id
@@ -277,7 +277,7 @@ def pick_decay_lot(conn, category="Conjured"):
     return rows[0]["item_id"] if rows else None
 
 
-def quality_series(conn, item_id):
+def quality_series(conn: duckdb.DuckDBPyConnection, item_id: str) -> list[dict]:
     """Daily quality values for one item."""
     return _rows(conn, """
         SELECT date, quality
@@ -287,7 +287,7 @@ def quality_series(conn, item_id):
     """, [item_id])
 
 
-def lot_detail(conn, category="Conjured"):
+def lot_detail(conn: duckdb.DuckDBPyConnection, category: str = "Conjured") -> list[dict]:
     """Per-lot profit/gold for scatter plots and drill-downs."""
     cte = _lot_profit_cte("WHERE i.category = ?")
     return _rows(conn, cte + """
@@ -301,7 +301,7 @@ def lot_detail(conn, category="Conjured"):
     """, [category])
 
 
-def dead_stock_units(conn, category="Conjured"):
+def dead_stock_units(conn: duckdb.DuckDBPyConnection, category: str = "Conjured") -> int:
     """Count of unsold units at quality 0 on the last day."""
     rows = _rows(conn, """
         SELECT COALESCE(SUM(d.units_on_hand), 0) AS units
@@ -314,7 +314,7 @@ def dead_stock_units(conn, category="Conjured"):
     return rows[0]["units"] if rows else 0
 
 
-def conjured_products(conn):
+def conjured_products(conn: duckdb.DuckDBPyConnection) -> list[str]:
     """Distinct product names within the Conjured category."""
     rows = _rows(conn, """
         SELECT DISTINCT name FROM items
@@ -323,7 +323,7 @@ def conjured_products(conn):
     return [r["name"] for r in rows]
 
 
-def gold_back_per_100(ratio):
+def gold_back_per_100(ratio: float | None) -> int | None:
     """Convert a profit_per_gold ratio to 'gold back per 100 gold spent'.
 
     Example: -0.03 becomes 97 (you got 97 gold back for every 100 spent).
@@ -333,14 +333,14 @@ def gold_back_per_100(ratio):
     return round(100 * (1 + ratio))
 
 
-def per_100(ratio):
+def per_100(ratio: float | None) -> int | None:
     """Convert a ratio to 'X per 100': 0.577 becomes 58."""
     if ratio is None:
         return None
     return round(ratio * 100)
 
 
-def breakeven_savings_per_100(conn, category="Conjured"):
+def breakeven_savings_per_100(conn: duckdb.DuckDBPyConnection, category: str = "Conjured") -> int | None:
     """Gold less per 100 needed to break even.
 
     Returns round((actual - breakeven) / actual * 100) so the result reads
@@ -356,7 +356,7 @@ def breakeven_savings_per_100(conn, category="Conjured"):
     return round((actual - be) / actual * 100)
 
 
-def quality_floor_split(conn, floor=40, category="Conjured", product=None):
+def quality_floor_split(conn: duckdb.DuckDBPyConnection, floor: int = 40, category: str = "Conjured", product: str | None = None) -> dict:
     """Split lots into at-or-above vs below a quality floor.
 
     Returns {"at_or_above": {...}, "below": {...}} where each side has:

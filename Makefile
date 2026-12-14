@@ -17,7 +17,7 @@ $(VENV): pyproject.toml
 test: $(VENV) test-python ## run all tests
 
 test-python: $(VENV) ## run python tests
-	pytest
+	pytest --cov --cov-report=term-missing:skip-covered
 	
 lint: $(VENV) ## Linting - only report issues, don't fix
 	ruff check .
