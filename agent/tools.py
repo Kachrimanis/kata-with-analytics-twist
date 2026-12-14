@@ -143,12 +143,9 @@ def tool_quality_buckets(category="Conjured", bucket_size=5):
 
 
 def tool_breakeven(category="Conjured"):
-    """Break-even unit cost vs actual unit cost for a category."""
-    rows = kpis.breakeven(_get_conn(), category=category)
+    """Price cut needed to break even for a category. Returns price_cut_per_100."""
     savings = kpis.breakeven_savings_per_100(_get_conn(), category=category)
-    if rows:
-        rows[0]["savings_per_100"] = savings
-    return rows
+    return [{"category": category, "price_cut_per_100": savings}]
 
 
 def tool_quality_floor_split(category="Conjured", floor=40):
@@ -292,9 +289,9 @@ TOOL_REGISTRY = {
     },
     "breakeven": {
         "description": (
-            "Break-even unit cost vs actual unit cost for a category. "
-            "Returns breakeven_unit_cost, actual_unit_cost, and savings_per_100 "
-            "(how many gold less per 100 would be needed to break even)."
+            "Price cut needed to break even for a category. "
+            "Returns price_cut_per_100: how many gold less per 100 "
+            "the inn would need to pay to stop losing money."
         ),
         "input_schema": {
             "type": "object",
@@ -311,8 +308,10 @@ TOOL_REGISTRY = {
     },
     "quality_floor_split": {
         "description": (
-            "Split lots above/below a quality floor for a category. "
-            "Returns lots, profitable_lots, and gold_back_per_100 for each side."
+            "What if we only accept deliveries above a quality threshold? "
+            "Splits lots above/below a quality floor for a category. "
+            "Returns lots, profitable_lots, and gold_back_per_100 for each side. "
+            "Use this for contract renewal and quality negotiation questions."
         ),
         "input_schema": {
             "type": "object",

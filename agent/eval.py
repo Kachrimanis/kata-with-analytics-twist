@@ -67,6 +67,27 @@ def _check_any(result, q):
     expected_cat = q.get("expected_category")
     if expected_cat and expected_cat.lower() not in result.answer.lower():
         return False, f"expected {expected_cat} in answer"
+    # For questions where data is absent (e.g. wrong month), the answer
+    # should acknowledge the gap, not invent a number. It should not be
+    # a cannot_answer refusal either (the topic is valid).
+    if q.get("expected_absent"):
+        answer_nums = extract_numbers(result.answer)
+        # Filter out filler (0, 1, 100), years (2024-2030), and months/days (1-31)
+        filler = {"0", "1", "100"}
+        real_nums = []
+        for n in answer_nums:
+            if n in filler:
+                continue
+            try:
+                v = int(n)
+                # Ignore years and small date-like numbers
+                if 2020 <= v <= 2030 or 1 <= v <= 31:
+                    continue
+            except ValueError:
+                pass
+            real_nums.append(n)
+        if real_nums:
+            return False, f"gave numbers when data is absent: {real_nums}"
     return True, "answered"
 
 

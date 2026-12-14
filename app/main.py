@@ -68,7 +68,7 @@ def _ask_dialog():
         return
 
     # A form so that pressing Enter submits the question.
-    with st.form("ask_form", border=False):
+    with st.form("ask_form", border=False, clear_on_submit=True):
         question = st.text_input(
             "Question",
             placeholder="What do you want to know about the inn's data?",
@@ -80,6 +80,8 @@ def _ask_dialog():
 
     if not asked or not question:
         return
+
+    st.markdown(f"**{question}**")
 
     with st.spinner("Thinking..."):
         from agent.agent import ask as agent_ask
