@@ -11,6 +11,13 @@ for _p in (_analytics, _tools, _repo_root_path):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+# Build data folders on first run (Streamlit Cloud has no Make / git history).
+for _folder in ("data_corrected", "data_cleaned", "data_legacy_clean"):
+    if not os.path.isdir(os.path.join(REPO_ROOT, _folder)):
+        from build_data import build_all
+        build_all()
+        break
+
 import kpis as _kpis
 import profile_data as _profile
 import compare_data as _compare

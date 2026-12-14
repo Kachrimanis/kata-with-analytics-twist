@@ -50,8 +50,5 @@ eval: $(VENV) ## run the AI agent eval suite (needs ANTHROPIC_API_KEY)
 check-data: $(VENV) ## validate a raw export: profile, clean, profile again (default: data/)
 	python tools/check_data.py $(FOLDER)
 
-data-legacy: $(VENV) ## regenerate data_legacy_clean/ using the original engine at f8ffbca
-	@git worktree remove --force /tmp/gr-legacy 2>/dev/null || true
-	git worktree add /tmp/gr-legacy f8ffbca
-	python /tmp/gr-legacy/tools/generate_dataset.py --out $(CURDIR)/data_legacy_clean
-	git worktree remove /tmp/gr-legacy
+data-legacy: $(VENV) ## regenerate data_legacy_clean/ using the original (pre-fix) engine
+	python tools/generate_legacy_dataset.py
