@@ -145,7 +145,7 @@ class TestKPITools:
     def test_sell_through_has_per_100(self):
         result = json.loads(call_tool("sell_through", {}))
         for row in result:
-            assert "sell_through_per_100" in row
+            assert "sold_per_100" in row
 
     def test_days_of_stock_whole_days(self):
         result = json.loads(call_tool("days_of_stock", {}))

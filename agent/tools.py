@@ -59,47 +59,56 @@ _CATEGORY_SCHEMA = {
 }
 
 
-def _add_display_fields(rows, ratio_key, display_key, converter):
-    """Add a display-unit field next to a raw ratio field."""
+def _replace_with_display(rows, ratio_key, display_key, converter):
+    """Replace a raw ratio field with a display-unit field."""
     for r in rows:
         if ratio_key in r:
             r[display_key] = converter(r[ratio_key])
+            del r[ratio_key]
     return rows
+
+
+def _keep(rows, keys):
+    """Keep only the listed keys in each row dict."""
+    return [{k: r[k] for k in keys if k in r} for r in rows]
 
 
 def tool_gross_profit(category=None):
     """Gross profit per gold spent, by category. Returns gold_back_per_100 and lost_per_100."""
     rows = kpis.kpi1_gross_profit(_get_conn())
-    rows = _add_display_fields(rows, "profit_per_gold", "gold_back_per_100",
+    rows = _replace_with_display(rows, "profit_per_gold", "gold_back_per_100",
                                kpis.gold_back_per_100)
     for r in rows:
         if "gold_back_per_100" in r:
             r["lost_per_100"] = 100 - r["gold_back_per_100"]
     if category:
         rows = [r for r in rows if r["category"] == category]
-    return rows
+    return _keep(rows, ["category", "total_cost", "revenue",
+                        "gold_back_per_100", "lost_per_100"])
 
 
 def tool_sell_through(category=None):
-    """Sell-through rate (units sold / units purchased), by category. Returns sell_through_per_100."""
+    """Sell-through rate (units sold / units purchased), by category. Returns sold_per_100."""
     rows = kpis.sell_through(_get_conn())
-    rows = _add_display_fields(rows, "sell_through", "sell_through_per_100",
+    rows = _replace_with_display(rows, "sell_through", "sold_per_100",
                                kpis.per_100)
     if category:
         rows = [r for r in rows if r["category"] == category]
-    return rows
+    return _keep(rows, ["category", "units_purchased", "units_sold",
+                        "sold_per_100"])
 
 
-def tool_excess_obsolescence(category=None):
-    """Excess and obsolescence per gold spent, by category. Returns per-100 figures."""
+def tool_unsellable_stock(category=None):
+    """Unsellable and excess stock per gold spent, by category. Returns per-100 figures."""
     rows = kpis.kpi2_excess_obsolescence(_get_conn())
-    rows = _add_display_fields(rows, "obsolescence_per_gold",
-                               "obsolescence_per_100", kpis.per_100)
-    rows = _add_display_fields(rows, "excess_per_gold",
+    rows = _replace_with_display(rows, "obsolescence_per_gold",
+                               "unsellable_per_100", kpis.per_100)
+    rows = _replace_with_display(rows, "excess_per_gold",
                                "excess_per_100", kpis.per_100)
     if category:
         rows = [r for r in rows if r["category"] == category]
-    return rows
+    return _keep(rows, ["category", "total_cost", "unsellable_per_100",
+                        "excess_per_100"])
 
 
 def tool_days_of_stock(category=None):
@@ -110,26 +119,27 @@ def tool_days_of_stock(category=None):
             r["days_per_sale"] = round(r["days_per_unit_sold"])
     if category:
         rows = [r for r in rows if r["category"] == category]
-    return rows
+    return _keep(rows, ["category", "days_per_sale"])
 
 
 def tool_value_change(category=None):
-    """Value gained or lost vs arrival price, by category. Returns value_change_per_100."""
+    """Value gained or lost vs arrival price, by category. Returns gained_or_lost_per_100."""
     rows = kpis.kpi4_value_change(_get_conn())
-    rows = _add_display_fields(rows, "value_change_per_gold",
-                               "value_change_per_100", kpis.per_100)
+    rows = _replace_with_display(rows, "value_change_per_gold",
+                               "gained_or_lost_per_100", kpis.per_100)
     if category:
         rows = [r for r in rows if r["category"] == category]
-    return rows
+    return _keep(rows, ["category", "gained_or_lost_per_100"])
 
 
 def tool_quality_buckets(category="Conjured", bucket_size=5):
-    """Profit per gold by initial-quality bucket. Returns gold_back_per_100."""
+    """Gold back per 100 by initial-quality bucket. Returns gold_back_per_100."""
     rows = kpis.kpi5_quality_buckets(_get_conn(), bucket_size=int(bucket_size),
                                      category=category)
-    rows = _add_display_fields(rows, "profit_per_gold", "gold_back_per_100",
+    rows = _replace_with_display(rows, "profit_per_gold", "gold_back_per_100",
                                kpis.gold_back_per_100)
-    return rows
+    return _keep(rows, ["quality_min", "quality_max", "lots",
+                        "gold_back_per_100"])
 
 
 def tool_breakeven(category="Conjured"):
@@ -215,7 +225,7 @@ TOOL_REGISTRY = {
     "gross_profit": {
         "description": (
             "Gross profit per gold spent, by category. "
-            "Returns total_cost, revenue, profit_per_gold, gold_back_per_100 "
+            "Returns total_cost, revenue, gold_back_per_100 "
             "(gold returned for every 100 gold spent), and lost_per_100 "
             "(gold lost for every 100 gold spent). "
             "Categories: Aged Brie, Backstage Pass, Conjured, Legendary, Normal."
@@ -225,20 +235,20 @@ TOOL_REGISTRY = {
     },
     "sell_through": {
         "description": (
-            "Sell-through rate: units sold / units purchased, by category. "
-            "Returns units_purchased, units_sold, sell_through (ratio), "
-            "and sell_through_per_100."
+            "Sell-through rate: units sold out of units purchased, by category. "
+            "Returns units_purchased, units_sold, and sold_per_100."
         ),
         "input_schema": _CATEGORY_SCHEMA,
         "fn": tool_sell_through,
     },
-    "excess_obsolescence": {
+    "unsellable_stock": {
         "description": (
-            "Excess (unsold, still has quality) and obsolescence (unsold, quality 0) "
-            "per gold spent, by category. Returns gold amounts and per-100 figures."
+            "Unsellable (quality reached 0 before selling) and excess "
+            "(unsold but still has quality) stock per gold spent, by category. "
+            "Returns unsellable_per_100 and excess_per_100."
         ),
         "input_schema": _CATEGORY_SCHEMA,
-        "fn": tool_excess_obsolescence,
+        "fn": tool_unsellable_stock,
     },
     "days_of_stock": {
         "description": (
@@ -252,16 +262,16 @@ TOOL_REGISTRY = {
         "description": (
             "Value gained or lost vs arrival price, by category. "
             "Negative means quality decay reduced sale prices. "
-            "Returns value_change (gold), value_change_per_gold, value_change_per_100."
+            "Returns gained_or_lost_per_100."
         ),
         "input_schema": _CATEGORY_SCHEMA,
         "fn": tool_value_change,
     },
     "quality_buckets": {
         "description": (
-            "Profit per gold by initial-quality bucket for a category. "
+            "Gold back per 100 by initial-quality bucket for a category. "
             "Shows which quality ranges are profitable. "
-            "Returns quality_min, quality_max, lots, profit_per_gold, gold_back_per_100."
+            "Returns quality_min, quality_max, lots, gold_back_per_100."
         ),
         "input_schema": {
             "type": "object",

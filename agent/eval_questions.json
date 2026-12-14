@@ -36,7 +36,7 @@
     "question": "How much of every 100 gold spent on Conjured ended up unsellable?",
     "type": "numeric",
     "expected": {"obsolescence_per_100": 58},
-    "tool_must_use": "excess_obsolescence",
+    "tool_must_use": "unsellable_stock",
     "source": "kpis.kpi2_excess_obsolescence -> per_100(obsolescence_per_gold) = 58"
   },
   {

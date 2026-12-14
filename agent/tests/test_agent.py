@@ -84,6 +84,30 @@ class TestCheckNumbers:
         outputs = ['{"change_per_100": 5}']
         assert check_numbers(answer, outputs) == []
 
+    def test_rounded_decimal_matches(self):
+        """Answer says 0.33 but tool output has 0.3278. Should pass."""
+        answer = "The rate is 0.33 per unit."
+        outputs = ['{"rate": 0.3278}']
+        assert check_numbers(answer, outputs) == []
+
+    def test_rounded_integer_matches(self):
+        """Answer says 4326 but tool output has 4326.4. Should pass."""
+        answer = "The total was 4326 gold."
+        outputs = ['{"total": 4326.4}']
+        assert check_numbers(answer, outputs) == []
+
+    def test_rounded_one_decimal_matches(self):
+        """Answer says 0.17 but tool output has 0.1653. Should pass."""
+        answer = "About 0.17 per unit."
+        outputs = ['{"val": 0.1653}']
+        assert check_numbers(answer, outputs) == []
+
+    def test_rounded_no_false_match(self):
+        """Answer says 0.5 should not match 0.3278."""
+        answer = "The rate is 0.5."
+        outputs = ['{"rate": 0.3278}']
+        assert "0.5" in check_numbers(answer, outputs)
+
 
 # ---------------------------------------------------------------------------
 # Agent loop tests with fake HTTP
@@ -108,15 +132,32 @@ def _make_tool_use_response(tool_name, tool_input, tool_id="toolu_01"):
 
 
 class TestAgentLoop:
-    def test_simple_text_answer(self):
-        """Model answers without calling any tools."""
-        def fake_post(body):
-            return _make_text_response("The answer is 42.")
+    def test_first_request_forces_tool_call(self):
+        """The first API request must include tool_choice=any."""
+        calls = []
 
-        result = ask("What is 42?", _post_fn=fake_post)
-        assert result.answer == "The answer is 42."
-        assert result.refusal is None
-        assert result.tool_trace == []
+        def fake_post(body):
+            calls.append(body)
+            if len(calls) == 1:
+                return _make_tool_use_response(
+                    "cannot_answer", {"reason": "test"})
+            return _make_text_response("done")
+
+        ask("anything", _post_fn=fake_post)
+        assert calls[0]["tool_choice"] == {"type": "any"}
+
+    def test_second_request_no_forced_tool(self):
+        """After the first request, tool_choice is not forced."""
+        calls = []
+
+        def fake_post(body):
+            calls.append(body)
+            if len(calls) == 1:
+                return _make_tool_use_response("gross_profit", {"category": "Conjured"})
+            return _make_text_response("Conjured returns 97 gold back per 100.")
+
+        ask("How does Conjured do?", _post_fn=fake_post)
+        assert "tool_choice" not in calls[1]
 
     def test_tool_call_then_answer(self):
         """Model calls a tool, gets result, then answers."""

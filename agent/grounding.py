@@ -60,11 +60,30 @@ def check_numbers(answer_text, tool_outputs, known_texts=None):
     for n in known_nums:
         abs_known.add(n.lstrip("-"))
 
+    # Build a list of known floats for rounding checks.
+    known_floats = set()
+    for n in known_nums:
+        try:
+            known_floats.add(float(n))
+        except ValueError:
+            pass
+
     unverified = []
     for n in answer_nums:
         if n in skip:
             continue
         bare = n.lstrip("-")
-        if n not in known_nums and bare not in abs_known:
-            unverified.append(n)
+        if n in known_nums or bare in abs_known:
+            continue
+        # Check if this number is a rounded version of a known number.
+        # E.g. 0.33 matches 0.3278, 4326 matches 4326.4.
+        try:
+            val = float(n)
+            decimals = len(n.split(".")[-1]) if "." in n else 0
+            if any(round(k, decimals) == val or round(abs(k), decimals) == abs(val)
+                   for k in known_floats):
+                continue
+        except ValueError:
+            pass
+        unverified.append(n)
     return unverified

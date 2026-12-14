@@ -74,7 +74,7 @@ def ask(question, _post_fn=None):
     tools = anthropic_tool_definitions()
     tool_call_count = 0
 
-    for _ in range(MAX_TOOL_CALLS + 1):
+    for iteration in range(MAX_TOOL_CALLS + 1):
         body = {
             "model": MODEL,
             "max_tokens": MAX_TOKENS,
@@ -82,6 +82,10 @@ def ask(question, _post_fn=None):
             "tools": tools,
             "messages": messages,
         }
+        # Force a tool call on the first request so every answer starts
+        # from our data or from cannot_answer, never from the model alone.
+        if iteration == 0:
+            body["tool_choice"] = {"type": "any"}
         result.raw_requests.append(body)
         response = post_fn(body)
         result.raw_responses.append(response)
