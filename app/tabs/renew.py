@@ -39,7 +39,7 @@ def render(data):
 
     with c1:
         st.metric(
-            f"Per 100 gold (old reports: {legacy_val})",
+            f"Per 100 gold (old system said {legacy_val})",
             f"{val} gold back",
             delta=f"Lost {100 - val} per 100 spent",
             delta_color="red",

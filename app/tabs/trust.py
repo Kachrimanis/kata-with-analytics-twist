@@ -94,8 +94,8 @@ def render(data):
         if decay:
             item_name = decay.get("item_name", decay["item_id"])
             st.markdown(
-                "**Conjured items lost quality at the normal speed, "
-                "half the real speed**"
+                "**The old system took 1 quality a day from Conjured items, "
+                "the rule says 2**"
             )
 
             rows = []
