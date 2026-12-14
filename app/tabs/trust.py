@@ -4,10 +4,8 @@ import streamlit as st
 from datetime import datetime
 
 from charts import CHART_HEIGHT
-from theme import COLORS
+from theme import CAT_ORDER, COLORS
 from profile_data import RULE_INFO
-
-_CAT_ORDER = ["Aged Brie", "Backstage Pass", "Conjured", "Normal"]
 
 _GAP_RULE = "inv: no gap in date sequence"
 
@@ -145,7 +143,7 @@ def render(data):
 
             st.markdown("**Only Conjured numbers changed (gold back per 100 spent)**")
             table_rows = []
-            for cat in _CAT_ORDER:
+            for cat in CAT_ORDER:
                 old = next(
                     (r for r in kpi1_legacy if r["category"] == cat), None)
                 new = next(

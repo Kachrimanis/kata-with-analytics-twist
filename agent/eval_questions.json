@@ -4,7 +4,6 @@
     "question": "How much gold does Conjured return per 100 spent?",
     "type": "numeric",
     "expected": {"gold_back_per_100": 97},
-    "tool_must_use": "gross_profit",
     "source": "kpis.kpi1_gross_profit -> gold_back_per_100(profit_per_gold)"
   },
   {
@@ -12,7 +11,6 @@
     "question": "Which category returns the most gold per 100 spent?",
     "type": "numeric",
     "expected": {"Aged Brie": 185, "Backstage Pass": 105, "Conjured": 97, "Normal": 66},
-    "tool_must_use": "gross_profit",
     "source": "kpis.kpi1_gross_profit -> gold_back_per_100 for each category"
   },
   {
@@ -20,7 +18,6 @@
     "question": "How much gold does Conjured lose per 100 spent?",
     "type": "numeric",
     "expected": {"lost_per_100": 3},
-    "tool_must_use": "gross_profit",
     "source": "kpis.kpi1_gross_profit -> 100 - gold_back_per_100 = 3"
   },
   {
@@ -28,7 +25,6 @@
     "question": "What is the sell-through rate for Conjured?",
     "type": "numeric",
     "expected": {"sell_through_per_100": 42},
-    "tool_must_use": "sell_through",
     "source": "kpis.sell_through -> per_100(sell_through) = 42"
   },
   {
@@ -36,7 +32,6 @@
     "question": "How much of every 100 gold spent on Conjured ended up unsellable?",
     "type": "numeric",
     "expected": {"obsolescence_per_100": 58},
-    "tool_must_use": "unsellable_stock",
     "source": "kpis.kpi2_excess_obsolescence -> per_100(obsolescence_per_gold) = 58"
   },
   {
@@ -44,7 +39,6 @@
     "question": "How many days of stock per sale does Normal carry?",
     "type": "numeric",
     "expected": {"days_per_sale": 30},
-    "tool_must_use": "days_of_stock",
     "source": "kpis.kpi3_days_on_shelf -> round(days_per_unit_sold) = 30"
   },
   {
@@ -53,7 +47,6 @@
     "type": "numeric",
     "expected": {"value_change_per_100": -32},
     "tolerance": 1,
-    "tool_must_use": "value_change",
     "source": "kpis.kpi4_value_change -> per_100(value_change_per_gold) = -32"
   },
   {
@@ -61,7 +54,6 @@
     "question": "For Conjured lots arriving at quality 40 or above, how much gold comes back per 100?",
     "type": "numeric",
     "expected": {"gold_back_per_100": 141},
-    "tool_must_use": "quality_floor_split",
     "source": "kpis.quality_floor_split(floor=40) -> at_or_above.gold_back_per_100 = 141"
   },
   {

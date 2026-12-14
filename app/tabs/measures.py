@@ -2,16 +2,14 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from charts import bar_chart, BAR_SIZE, CHART_HEIGHT, breakeven_rule
-from theme import COLORS, QUALITY_FLOOR
-
-_CAT_ORDER = ["Aged Brie", "Backstage Pass", "Conjured", "Normal"]
+from charts import bar_chart, BAR_SIZE, CHART_HEIGHT
+from theme import CAT_ORDER, COLORS, QUALITY_FLOOR
 
 
 def _cat_df(rows, value_col, unit_fn=None):
     """Build a DataFrame with four non-Legendary categories."""
     result = []
-    for cat in _CAT_ORDER:
+    for cat in CAT_ORDER:
         r = next((r for r in rows if r["category"] == cat), None)
         if r is None:
             continue

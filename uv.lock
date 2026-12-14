@@ -368,6 +368,7 @@ name = "kata-with-analytics-twist"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "altair" },
     { name = "duckdb" },
     { name = "rdflib" },
     { name = "streamlit" },
@@ -381,6 +382,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "altair", specifier = ">=5.0.0" },
     { name = "duckdb", specifier = ">=1.0.0" },
     { name = "rdflib", specifier = ">=7.0.0" },
     { name = "streamlit", specifier = ">=1.40.0" },

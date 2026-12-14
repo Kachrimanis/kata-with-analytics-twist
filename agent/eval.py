@@ -2,6 +2,9 @@
 
 Loads questions from eval_questions.json, runs each through the agent 3 times,
 checks answers against expected values, and writes eval_report.md.
+
+We check the numbers in the answer, not which tool produced them. More than one
+tool can return the right number, so pinning tool choice would over-constrain.
 """
 
 import json
